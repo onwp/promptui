@@ -1,0 +1,662 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================
+   THEME INLINE - Tailwind CSS 4 + AppSource Design System
+   ============================================ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-background-elevated: var(--background-elevated);
+  --color-background-subtle: var(--background-subtle);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+
+  /* AppSource Radius Values */
+  --radius-2: 2px;
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-24: 24px;
+  --radius-28: 28px;
+  --radius-32: 32px;
+  --radius-40: 40px;
+  --radius-60: 60px;
+  --radius-full: 9999px;
+
+  /* Legacy radius mappings */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+
+  /* AppSource Spacing (4px base unit) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-15: 60px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-30: 120px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+
+  /* Transitions */
+  --transition-fast: 150ms ease-out;
+  --transition-normal: 200ms ease-out;
+  --transition-slow: 300ms ease-in-out;
+}
+
+/* ============================================
+   CONTAINER SYSTEM
+   ============================================ */
+:root {
+  --max-content-width: 1920px;
+  --container-x-padding: 20px;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --container-x-padding: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --container-x-padding: 32px;
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --container-x-padding: 80px;
+  }
+}
+
+/* ============================================
+   DARK THEME (Default) - AppSource Clone
+   ============================================ */
+:root {
+  --radius: 0.5rem;
+
+  /* Dark theme colors */
+  --background: #0a0a0a;
+  --background-elevated: #141414;
+  --background-subtle: #1a1a1a;
+  --foreground: #fafafa;
+  --muted-foreground: #a1a1aa;
+
+  /* Card and Popover */
+  --card: #141414;
+  --card-foreground: #fafafa;
+  --popover: #141414;
+  --popover-foreground: #fafafa;
+
+  /* Primary (accent blue) */
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+
+  /* Secondary */
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+
+  /* Muted */
+  --muted: #27272a;
+
+  /* Accent */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-foreground: #ffffff;
+
+  /* Borders */
+  --border: #27272a;
+  --border-subtle: #1f1f23;
+  --input: #27272a;
+  --ring: #3b82f6;
+
+  /* Semantic */
+  --destructive: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  /* Charts */
+  --chart-1: #3b82f6;
+  --chart-2: #22c55e;
+  --chart-3: #f59e0b;
+  --chart-4: #ef4444;
+  --chart-5: #8b5cf6;
+
+  /* Sidebar */
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #27272a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #27272a;
+  --sidebar-ring: #3b82f6;
+}
+
+/* ============================================
+   LIGHT THEME
+   ============================================ */
+.light {
+  --background: #ffffff;
+  --background-elevated: #f4f4f5;
+  --background-subtle: #e4e4e7;
+  --foreground: #09090b;
+  --muted-foreground: #71717a;
+
+  /* Card and Popover */
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+
+  /* Primary */
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+
+  /* Secondary */
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
+
+  /* Muted */
+  --muted: #f4f4f5;
+
+  /* Accent */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-foreground: #ffffff;
+
+  /* Borders */
+  --border: #e4e4e7;
+  --border-subtle: #f4f4f5;
+  --input: #e4e4e7;
+  --ring: #3b82f6;
+
+  /* Semantic */
+  --destructive: #ef4444;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  /* Sidebar */
+  --sidebar: #f4f4f5;
+  --sidebar-foreground: #09090b;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e4e4e7;
+  --sidebar-accent-foreground: #09090b;
+  --sidebar-border: #e4e4e7;
+  --sidebar-ring: #3b82f6;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Custom scrollbar for dark theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
+
+/* ============================================
+   COMPONENT UTILITIES
+   ============================================ */
+@layer utilities {
+  /* Card hover effect */
+  .card-hover {
+    @apply transition-all duration-150 ease-out;
+  }
+
+  .card-hover:hover {
+    @apply shadow-lg scale-[1.02];
+  }
+
+  /* Blur placeholder for images */
+  .blur-placeholder {
+    filter: blur(20px);
+    transform: scale(1.1);
+  }
+
+  /* Frosted glass effect for paywall */
+  .frosted-glass {
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .light .frosted-glass {
+    background: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Grid patterns for different screen sizes */
+  .grid-cards {
+    @apply grid gap-4;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .grid-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grid-cards {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .grid-cards {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  /* Container max-width matching AppSource */
+  .container {
+    max-width: calc(var(--max-content-width) + var(--container-x-padding) * 2);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--container-x-padding);
+    padding-right: var(--container-x-padding);
+  }
+
+  /* Container wrapper - use this for main content areas */
+  .app-container {
+    max-width: calc(var(--max-content-width) + var(--container-x-padding) * 2);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--container-x-padding);
+    padding-right: var(--container-x-padding);
+    width: 100%;
+  }
+
+  /* Hide scrollbar while maintaining scroll functionality */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Mobile screen border radius container - AppSource style */
+  .mobile-screen-border-radius-container {
+    --screen-border-radius: 28px;
+    border-radius: var(--screen-border-radius);
+  }
+
+  /* Screen inset border for mobile screens */
+  .screen-inset-border {
+    position: relative;
+  }
+
+  .screen-inset-border::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    pointer-events: none;
+  }
+
+  /* Screen border radius class */
+  .screen-border-radius {
+    border-radius: 28px;
+  }
+
+  /* ============================================
+     APP-SOURCE TYPOGRAPHY SYSTEM
+     ============================================ */
+
+  /* Display Titles */
+  .text-showcase {
+    font-size: 80px;
+    line-height: 80px;
+    font-weight: 652;
+  }
+
+  .text-spotlight {
+    font-size: 56px;
+    line-height: 56px;
+    font-weight: 652;
+  }
+
+  .text-title-1 {
+    font-size: 44px;
+    line-height: 44px;
+    font-weight: 652;
+  }
+
+  .text-title-2 {
+    font-size: 32px;
+    line-height: 36px;
+    font-weight: 652;
+  }
+
+  .text-title-3 {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 652;
+  }
+
+  /* Feature Text */
+  .text-feature {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 440;
+  }
+
+  .text-feature-bold {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+
+  /* Body Text */
+  .text-body {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 456;
+  }
+
+  .text-body-bold {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  /* Compact Text */
+  .text-compact {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 456;
+  }
+
+  .text-compact-bold {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  /* Caption Text */
+  .text-caption {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 456;
+  }
+
+  .text-caption-bold {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  /* ============================================
+     APP-SOURCE BUTTON STYLES
+     ============================================ */
+
+  .btn-primary {
+    @apply relative rounded-full h-11 px-4 bg-foreground text-background transition-colors;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    @apply bg-foreground/90;
+  }
+
+  .btn-secondary {
+    @apply relative rounded-full h-11 px-4 bg-transparent border border-border transition-colors;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .btn-secondary:hover {
+    @apply bg-secondary;
+  }
+
+  .btn-ghost {
+    @apply relative rounded-full h-11 px-4 bg-white/20 text-white backdrop-blur-md transition-colors;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  .btn-ghost:hover {
+    @apply bg-white/30;
+  }
+
+  /* ============================================
+     APP-SOURCE BADGE STYLES
+     ============================================ */
+
+  .badge-pro {
+    @apply inline-flex items-center justify-center rounded-full px-2 py-0.5 bg-foreground text-background;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  .badge-new {
+    @apply inline-flex items-center justify-center gap-x-1 rounded-lg px-2 py-1 bg-foreground/80 text-background backdrop-blur-md;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  .badge-highlight {
+    @apply inline-flex items-center justify-center gap-x-1 rounded-lg px-2 py-1 bg-foreground/80 text-background backdrop-blur-md;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+
+  /* ============================================
+     APP-SOURCE CARD STYLES
+     ============================================ */
+
+  .card-app {
+    @apply relative overflow-hidden rounded-[28px] bg-secondary transition-colors duration-300 ease-out;
+  }
+
+  .card-app:hover {
+    @apply bg-secondary/80;
+  }
+
+  .card-screen {
+    @apply relative overflow-hidden rounded-[28px];
+  }
+
+  /* ============================================
+     APP-SOURCE PRO BANNER
+     ============================================ */
+
+  .pro-banner {
+    @apply flex items-center justify-between gap-2 rounded-xl p-3 bg-secondary/60;
+  }
+
+  .pro-banner-text {
+    @apply flex items-center gap-3 px-1 text-left;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 456;
+  }
+
+  /* ============================================
+     APP-SOURCE TAB STYLES
+     ============================================ */
+
+  .tab-underline {
+    @apply whitespace-nowrap py-1 border-b-2 transition-colors;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+
+  .tab-underline-active {
+    @apply border-foreground text-foreground;
+  }
+
+  .tab-underline-inactive {
+    @apply border-transparent text-muted-foreground;
+  }
+
+  .tab-underline-inactive:hover {
+    @apply text-foreground;
+  }
+
+  /* ============================================
+     APP-SOURCE METADATA STYLES
+     ============================================ */
+
+  .metadata-label {
+    @apply text-muted-foreground;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 456;
+  }
+
+  .metadata-value {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  /* ============================================
+     SCREENS GRID - Responsive auto-fill grid
+     ============================================ */
+
+  .screens-grid {
+    display: grid;
+    align-content: start;
+
+    /* Column gap - 12px default, 24px at 720px+ */
+    --column-gap: 12px;
+    column-gap: var(--column-gap);
+
+    /* Row gap - 12px default, 24px at 720px+ */
+    row-gap: 12px;
+
+    /* Min column widths - responsive */
+    --min-column-width: 169px;
+
+    /* Max column count */
+    --max-column-count: 6;
+
+    /* Calculate max column width to limit columns */
+    --total-gap-width: calc((var(--max-column-count) - 1) * var(--column-gap));
+    --max-column-width: calc((100% - var(--total-gap-width)) / var(--max-column-count));
+
+    /* Auto-fill grid with responsive minmax */
+    grid-template-columns: repeat(auto-fill, minmax(max(var(--min-column-width), var(--max-column-width)), 1fr));
+  }
+
+  @media (min-width: 720px) {
+    .screens-grid {
+      --column-gap: 24px;
+      row-gap: 24px;
+      --min-column-width: 208px;
+    }
+  }
+
+  @media (min-width: 840px) {
+    .screens-grid {
+      --min-column-width: 243px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .screens-grid {
+      --max-column-count: 7;
+    }
+  }
+}
