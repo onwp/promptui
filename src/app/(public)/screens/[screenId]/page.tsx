@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { eq, and, gt, lt, desc } from 'drizzle-orm'
+import { eq, and, or, gt, lt, desc } from 'drizzle-orm'
 import { X, MoreHorizontal } from 'lucide-react'
 import { db } from '@/db'
 import { screens, apps, screenPatterns, screenElements, savedScreens } from '@/db/schema'
@@ -105,20 +105,36 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
   }
 
   // Fetch prev/next screens from the same app for navigation
-  // Use uploadDate for stable ordering (UUID comparison is random)
+  // Use (uploadDate, id) compound ordering to handle ties deterministically
   const currentDate = screen.uploadDate ?? new Date()
   const [prevScreen, nextScreen] = await Promise.all([
     db
       .select({ id: screens.id })
       .from(screens)
-      .where(and(eq(screens.appId, app.id), lt(screens.uploadDate, currentDate)))
-      .orderBy(desc(screens.uploadDate))
+      .where(
+        and(
+          eq(screens.appId, app.id),
+          or(
+            lt(screens.uploadDate, currentDate),
+            and(eq(screens.uploadDate, currentDate), lt(screens.id, screenId))
+          )
+        )
+      )
+      .orderBy(desc(screens.uploadDate), desc(screens.id))
       .limit(1),
     db
       .select({ id: screens.id })
       .from(screens)
-      .where(and(eq(screens.appId, app.id), gt(screens.uploadDate, currentDate)))
-      .orderBy(screens.uploadDate)
+      .where(
+        and(
+          eq(screens.appId, app.id),
+          or(
+            gt(screens.uploadDate, currentDate),
+            and(eq(screens.uploadDate, currentDate), gt(screens.id, screenId))
+          )
+        )
+      )
+      .orderBy(screens.uploadDate, screens.id)
       .limit(1),
   ])
 

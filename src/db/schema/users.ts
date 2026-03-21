@@ -104,6 +104,7 @@ export const appRatings = pgTable(
   },
   (table) => ({
     userAppUnique: unique("app_ratings_user_app_unique").on(table.userId, table.appId),
+    appIdIdx: index("app_ratings_app_id_idx").on(table.appId),
   })
 );
 
@@ -123,6 +124,7 @@ export const promptRatings = pgTable(
   },
   (table) => ({
     userPromptUnique: unique("prompt_ratings_user_prompt_unique").on(table.userId, table.promptId),
+    promptIdIdx: index("prompt_ratings_prompt_id_idx").on(table.promptId),
   })
 );
 

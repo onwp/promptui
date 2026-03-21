@@ -9,6 +9,7 @@ export const updateCollectionSchema = z.object({
   id: z.string().uuid('Invalid collection ID'),
   name: z.string().min(1, 'Collection name is required').max(100).optional(),
   description: z.string().max(500).optional(),
+  isPublic: z.boolean().optional(),
 })
 
 export const addToCollectionSchema = z.object({

@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
+import { notFound } from 'next/navigation'
 import { eq, and, inArray } from 'drizzle-orm'
 import { db } from '@/db'
 import { apps, screens as screensTable, appCategories, appVersions, savedScreens } from '@/db/schema'
@@ -50,11 +51,12 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
     .limit(1)
 
   const app = appResult[0]
+  if (!app) {
+    notFound()
+  }
 
-  // Parse slug for fallback
-  const parts = slug.split('-')
-  const platform = (app?.platform || parts[parts.length - 2]) as Platform
-  const appName = app?.name || parts.slice(0, -2).join(' ')
+  const platform = app.platform as Platform
+  const appName = app.name
   const isWeb = platform === 'web'
 
   // Fetch screens for this app version

@@ -60,7 +60,7 @@ export async function createCollection(name: string, description?: string) {
 
 export async function updateCollection(
   collectionId: string,
-  updates: { name?: string; description?: string }
+  updates: { name?: string; description?: string; isPublic?: boolean }
 ) {
   const validation = updateCollectionSchema.safeParse({
     id: collectionId,
@@ -85,6 +85,7 @@ export async function updateCollection(
   const setData: Record<string, unknown> = {};
   if (validation.data.name !== undefined) setData.name = validation.data.name;
   if (validation.data.description !== undefined) setData.description = validation.data.description;
+  if (validation.data.isPublic !== undefined) setData.isPublic = validation.data.isPublic;
 
   if (Object.keys(setData).length === 0) {
     return { error: "No fields to update" };

@@ -29,10 +29,15 @@ interface SearchPageProps {
   }>
 }
 
+/** Strip characters that could break HTML attribute context in meta tags */
+function sanitizeForMeta(str: string): string {
+  return str.replace(/[<>"'&]/g, '').slice(0, 200)
+}
+
 export async function generateMetadata({ params, searchParams }: SearchPageProps): Promise<Metadata> {
   const { platform } = await params
   const { q: rawQ } = await searchParams
-  const q = rawQ?.slice(0, 200)
+  const q = rawQ ? sanitizeForMeta(rawQ) : undefined
   const platformLabel = platform === 'ios' ? 'iOS' : 'Web'
 
   return {

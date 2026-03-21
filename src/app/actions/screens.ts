@@ -46,32 +46,34 @@ export async function saveScreen(screenId: string) {
     return { error: "Screen already saved" };
   }
 
-  // Check save limit for free users
+  // Check save limit for free users using atomic INSERT...SELECT to prevent TOCTOU races
   const profile = await db
-    .select()
+    .select({ subscriptionTier: userProfiles.subscriptionTier })
     .from(userProfiles)
     .where(eq(userProfiles.id, user.id))
     .limit(1);
 
-  if (profile[0]?.subscriptionTier === "free") {
-    const savedCount = await db
-      .select({ count: count() })
-      .from(savedScreens)
-      .where(eq(savedScreens.userId, user.id));
-
-    if (Number(savedCount[0]?.count ?? 0) >= FREE_SAVES_LIMIT) {
-      return {
-        error:
-          `Free users can save up to ${FREE_SAVES_LIMIT} screens. Upgrade to Pro for unlimited saves.`,
-      };
-    }
-  }
+  const isFreeUser = !profile[0] || profile[0].subscriptionTier === "free";
 
   try {
-    await db.insert(savedScreens).values({
-      userId: user.id,
-      screenId,
-    });
+    if (isFreeUser) {
+      // Atomic: only insert if count is below limit (prevents concurrent requests exceeding quota)
+      const result = await db.execute(sql`
+        INSERT INTO saved_screens (id, user_id, screen_id, saved_at)
+        SELECT gen_random_uuid(), ${user.id}, ${screenId}, NOW()
+        WHERE (SELECT COUNT(*) FROM saved_screens WHERE user_id = ${user.id}) < ${FREE_SAVES_LIMIT}
+      `);
+      if (result.rowCount === 0) {
+        return {
+          error: `Free users can save up to ${FREE_SAVES_LIMIT} screens. Upgrade to Pro for unlimited saves.`,
+        };
+      }
+    } else {
+      await db.insert(savedScreens).values({
+        userId: user.id,
+        screenId,
+      });
+    }
   } catch {
     return { error: "Failed to save screen" };
   }

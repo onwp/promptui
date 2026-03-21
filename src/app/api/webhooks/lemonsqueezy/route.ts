@@ -7,6 +7,11 @@ import { logger } from "@/lib/logger";
 import { env } from "@/lib/env";
 import type { SubscriptionTier } from "@/types/database";
 
+// In-memory dedup set for webhook replay protection.
+// For multi-instance production, replace with a DB table or Redis key.
+const globalForWebhooks = globalThis as unknown as { processedWebhookIds?: Set<string> }
+const processedWebhookIds = globalForWebhooks.processedWebhookIds ??= new Set<string>()
+
 function verifySignature(payload: string, signature: string): boolean {
   if (!env.LEMONSQUEEZY_WEBHOOK_SECRET) {
     logger.error("LEMONSQUEEZY_WEBHOOK_SECRET not configured");
@@ -33,6 +38,14 @@ export async function POST(request: NextRequest) {
 
     const event = JSON.parse(payload);
     const eventName = event.meta?.event_name;
+    const webhookId = event.meta?.webhook_id;
+
+    // Guard against duplicate webhook delivery (LemonSqueezy retries on timeout)
+    if (webhookId && processedWebhookIds.has(webhookId)) {
+      logger.info("Duplicate webhook skipped", { webhookId, eventName });
+      return NextResponse.json({ received: true });
+    }
+
     const customData = event.meta?.custom_data || {};
     const userId = customData.user_id;
 
@@ -185,6 +198,11 @@ export async function POST(request: NextRequest) {
 
       default:
         logger.warn("Unhandled webhook event", { eventName });
+    }
+
+    // Mark as processed to prevent replay
+    if (webhookId) {
+      processedWebhookIds.add(webhookId)
     }
 
     return NextResponse.json({ received: true });
