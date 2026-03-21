@@ -125,7 +125,7 @@ export default async function UIElementsPage({ params }: UIElementsPageProps) {
       <Header user={headerUser} platform={platform} />
 
       <main className="app-container">
-        {/* App Header Section - AppSource Exact Style: gap-y-16/24, pt-20/32 */}
+        {/* App Header Section - gap-y-16/24, pt-20/32 */}
         <section className="flex flex-col gap-y-4 pt-5 md:gap-y-6 md:pt-8">
           {/* App Icon - 96px desktop, 64px mobile with 30% border radius */}
           <div className="w-fit">

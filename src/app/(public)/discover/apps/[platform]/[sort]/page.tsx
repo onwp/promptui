@@ -185,7 +185,7 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
           ))}
         </div>
 
-        {/* Platform Toggle + Sort Tabs - AppSource Exact Style */}
+        {/* Platform Toggle + Sort Tabs */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-6">
             {/* Platform Toggle - Pill Style */}
@@ -233,7 +233,7 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
             </div>
           </div>
 
-          {/* Filter Button - AppSource style */}
+          {/* Filter Button */}
           <button className="hidden md:flex items-center gap-2 text-compact-bold text-foreground">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
               <path d="M3 5H17M6 10H14M9 15H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
@@ -242,7 +242,7 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
           </button>
         </div>
 
-        {/* Pro Banner - AppSource Exact Style */}
+        {/* Pro Banner */}
         <aside className="flex items-center gap-3 rounded-xl p-3 bg-secondary mb-6">
           <span className="badge-pro">PRO</span>
           <span className="text-compact">

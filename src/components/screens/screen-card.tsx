@@ -23,7 +23,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
         className={`group relative ${borderRadius} overflow-hidden`}
         onClick={onClick}
       >
-        {/* Screen Image - AppSource exact style: aspect 10/14 container */}
+        {/* Screen Image - aspect 10/14 container */}
         <Link
           href={`/screens/${screen.id}`}
           className={`${borderRadius} relative block overflow-hidden`}
@@ -47,7 +47,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
         {/* Hover Overlay */}
         <div className={`absolute inset-0 z-0 hidden md:block ${borderRadius} bg-black/20 group-focus-within:opacity-100 group-hover:opacity-100 opacity-0 transition-opacity ease-out pointer-events-none`} />
 
-        {/* Highlight Badge - AppSource glass morphism style */}
+        {/* Highlight Badge - */}
         {showHighlightBadge && screen.isHighlight && (
           <div className="absolute left-4 top-4 group-focus-within:opacity-0 group-hover:opacity-0 opacity-100 transition-opacity ease-out">
             <div className="badge-highlight">
@@ -56,7 +56,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
           </div>
         )}
 
-        {/* Selection Circle - Shows on hover (top left) - AppSource exact */}
+        {/* Selection Circle - Shows on hover (top left) */}
         <button
           type="button"
           aria-pressed={isSaved}
@@ -77,7 +77,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
           )}
         </button>
 
-        {/* More Button - Shows on hover (top right) - AppSource exact */}
+        {/* More Button - Shows on hover (top right) */}
         <div className="absolute right-4 top-5 hidden md:flex group-focus-within:opacity-100 group-hover:opacity-100 opacity-0 transition-opacity ease-out">
           <button className="size-6 focus-visible:ring-4 focus-visible:ring-blue-500/50">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" className="size-full text-white drop-shadow-sm">
@@ -88,10 +88,10 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
           </button>
         </div>
 
-        {/* Bottom Action Buttons - AppSource slide up animation */}
+        {/* Bottom Action Buttons - */}
         <div className="absolute bottom-4 left-4 right-4 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 translate-y-4 opacity-0 transition-all duration-300 ease-out">
           <div className="hidden grid-cols-2 justify-items-stretch gap-x-2 md:grid">
-            {/* Save Button - AppSource exact */}
+            {/* Save Button */}
             <button
               onClick={(e) => {
                 e.preventDefault()
@@ -105,7 +105,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
               </span>
             </button>
 
-            {/* Copy Button - AppSource ghost style */}
+            {/* Copy Button - */}
             <button className="btn-ghost cursor-pointer">
               <span className="flex items-center justify-center gap-x-2">
                 <span className="truncate">Copy</span>
@@ -114,7 +114,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
           </div>
         </div>
 
-        {/* Inset border shadow for mobile screens - AppSource exact */}
+        {/* Inset border shadow for mobile screens */}
         {!isWeb && (
           <div className="absolute inset-0 rounded-[28px] pointer-events-none shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]" />
         )}

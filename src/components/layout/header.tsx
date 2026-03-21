@@ -119,7 +119,7 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
             </div>
           </Link>
 
-          {/* Desktop Nav - AppSource typography: 16px/24px/600 */}
+          {/* Desktop Nav - typography: 16px/24px/600 */}
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
               <Link
@@ -138,7 +138,7 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
           </nav>
         </div>
 
-        {/* Center: Search - AppSource exact style */}
+        {/* Center: Search style */}
         <form onSubmit={handleSearch} className="flex-1 max-w-lg mx-6 hidden sm:block">
           <div className="relative">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

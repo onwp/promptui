@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { userProfiles } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { env } from "@/lib/env";
+import { sendEmail, WelcomeEmail } from "@/lib/email";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -33,6 +34,20 @@ export const auth = betterAuth({
             logger.error("Failed to create user profile", {
               userId: user.id,
               error: error instanceof Error ? error.message : "Unknown",
+            });
+          }
+
+          // Send welcome email (non-blocking — don't fail signup if email fails)
+          if (env.POSTMARK_API_TOKEN && user.email) {
+            sendEmail({
+              to: user.email,
+              subject: "Welcome to PromptUI",
+              react: WelcomeEmail({ name: user.name || "there" }),
+            }).catch((error) => {
+              logger.error("Failed to send welcome email", {
+                userId: user.id,
+                error: error instanceof Error ? error.message : "Unknown",
+              });
             });
           }
         },

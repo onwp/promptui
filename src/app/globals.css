@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================
-   THEME INLINE - Tailwind CSS 4 + AppSource Design System
+   THEME INLINE - Tailwind CSS 4 + Design System
    ============================================ */
 @theme inline {
   --color-background: var(--background);
@@ -48,7 +48,7 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
 
-  /* AppSource Radius Values */
+  /* Radius Values */
   --radius-2: 2px;
   --radius-4: 4px;
   --radius-5: 5px;
@@ -73,7 +73,7 @@
   --radius-3xl: 24px;
   --radius-4xl: 32px;
 
-  /* AppSource Spacing (4px base unit) */
+  /* Spacing (4px base unit) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -131,7 +131,7 @@
 }
 
 /* ============================================
-   DARK THEME (Default) - AppSource Clone
+   DARK THEME (Default)
    ============================================ */
 :root {
   --radius: 0.5rem;
@@ -337,7 +337,7 @@
     }
   }
 
-  /* Container max-width matching AppSource */
+  /* Container max-width */
   .container {
     max-width: calc(var(--max-content-width) + var(--container-x-padding) * 2);
     margin-left: auto;
@@ -366,7 +366,7 @@
     display: none;
   }
 
-  /* Mobile screen border radius container - AppSource style */
+  /* Mobile screen border radius container */
   .mobile-screen-border-radius-container {
     --screen-border-radius: 28px;
     border-radius: var(--screen-border-radius);
@@ -392,7 +392,7 @@
   }
 
   /* ============================================
-     APP-SOURCE TYPOGRAPHY SYSTEM
+     TYPOGRAPHY SYSTEM
      ============================================ */
 
   /* Display Titles */
@@ -479,7 +479,7 @@
   }
 
   /* ============================================
-     APP-SOURCE BUTTON STYLES
+     BUTTON STYLES
      ============================================ */
 
   .btn-primary {
@@ -516,7 +516,7 @@
   }
 
   /* ============================================
-     APP-SOURCE BADGE STYLES
+     BADGE STYLES
      ============================================ */
 
   .badge-pro {
@@ -541,7 +541,7 @@
   }
 
   /* ============================================
-     APP-SOURCE CARD STYLES
+     CARD STYLES
      ============================================ */
 
   .card-app {
@@ -557,7 +557,7 @@
   }
 
   /* ============================================
-     APP-SOURCE PRO BANNER
+     PRO BANNER
      ============================================ */
 
   .pro-banner {
@@ -572,7 +572,7 @@
   }
 
   /* ============================================
-     APP-SOURCE TAB STYLES
+     TAB STYLES
      ============================================ */
 
   .tab-underline {
@@ -595,7 +595,7 @@
   }
 
   /* ============================================
-     APP-SOURCE METADATA STYLES
+     METADATA STYLES
      ============================================ */
 
   .metadata-label {

@@ -11,7 +11,7 @@ interface AppGridProps {
 }
 
 export function AppGrid({ apps, isLoading, platform = 'ios' }: AppGridProps) {
-  // AppSource exact grid: 4 columns on desktop, 24px gap
+  // Grid: 4 columns on desktop, 24px gap
   // iOS: 4 -> 3 -> 2 -> 1 columns
   // Web: 3 -> 2 -> 1 columns
   const gridClass = platform === 'web'
@@ -48,7 +48,7 @@ export function AppGrid({ apps, isLoading, platform = 'ios' }: AppGridProps) {
 function AppCardSkeleton({ platform = 'ios' }: { platform?: Platform }) {
   return (
     <div className="flex flex-col gap-y-4">
-      {/* Card skeleton - AppSource style gray container with aspect ratio */}
+      {/* Card skeleton gray container with aspect ratio */}
       <div className={`rounded-[28px] bg-[#1a1a1a] overflow-hidden ${platform === 'web' ? 'aspect-square' : 'aspect-[11/14] 2xl:aspect-[10/14]'}`}>
         <div className="flex size-full items-center justify-center px-[25%] 2xl:px-[22.5%]">
           <Skeleton

@@ -27,7 +27,7 @@ export function ScreenGrid({
   const savedSet = useMemo(() => new Set(savedScreenIds), [savedScreenIds])
   const isWeb = platform === 'web'
 
-  // AppSource responsive grid for screens - exact CSS custom properties approach
+  // Responsive grid for screens - exact CSS custom properties approach
   const gridClass = isWeb
     ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-12'
     : 'screens-grid'

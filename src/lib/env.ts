@@ -19,6 +19,10 @@ const envSchema = z.object({
   GITHUB_CLIENT_ID: z.string().min(1).optional(),
   GITHUB_CLIENT_SECRET: z.string().min(1).optional(),
 
+  // Postmark (optional — email sending)
+  POSTMARK_API_TOKEN: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().email().optional(),
+
   // LemonSqueezy (optional)
   LEMONSQUEEZY_API_KEY: z.string().min(1).optional(),
   LEMONSQUEEZY_WEBHOOK_SECRET: z.string().min(1).optional(),
@@ -61,4 +65,6 @@ export const env = {
   LEMONSQUEEZY_WEBHOOK_SECRET: validatedData?.LEMONSQUEEZY_WEBHOOK_SECRET ?? process.env.LEMONSQUEEZY_WEBHOOK_SECRET,
   LEMONSQUEEZY_STORE_ID: validatedData?.LEMONSQUEEZY_STORE_ID ?? process.env.LEMONSQUEEZY_STORE_ID,
   LEMONSQUEEZY_VARIANT_ID: validatedData?.LEMONSQUEEZY_VARIANT_ID ?? process.env.LEMONSQUEEZY_VARIANT_ID,
+  POSTMARK_API_TOKEN: validatedData?.POSTMARK_API_TOKEN ?? process.env.POSTMARK_API_TOKEN,
+  EMAIL_FROM: validatedData?.EMAIL_FROM ?? process.env.EMAIL_FROM ?? 'hello@promptui.com',
 } as const

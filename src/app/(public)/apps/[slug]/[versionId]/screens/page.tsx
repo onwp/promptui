@@ -128,7 +128,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
       <Header user={headerUser} platform={platform} />
 
       <main className="app-container">
-        {/* App Header Section - AppSource Exact Style: gap-y-16/24, pt-20/32 */}
+        {/* App Header Section - gap-y-16/24, pt-20/32 */}
         <section className="flex flex-col gap-y-4 pt-5 md:gap-y-6 md:pt-8">
           {/* App Icon - 96px desktop, 64px mobile with 30% border radius */}
           <div className="w-fit">
@@ -170,7 +170,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             </div>
           </div>
 
-          {/* App Title - AppSource style: text-title-2 mobile, text-title-1 desktop */}
+          {/* App Title - text-title-2 mobile, text-title-1 desktop */}
           <h1 className="text-title-2 md:text-title-1">
             {appName}
             {app?.tagline && (
@@ -181,7 +181,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             )}
           </h1>
 
-          {/* PRO Banner - AppSource Exact Style */}
+          {/* PRO Banner */}
           <aside className="pro-banner">
             <div className="pro-banner-text">
               <span className="badge-pro">PRO</span>
@@ -194,7 +194,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
             </div>
           </aside>
 
-          {/* Metadata Row - AppSource Exact Style with gap-x-24 (6rem) */}
+          {/* Metadata Row - gap-x-24 gap-x-24 (6rem) */}
           <div className="flex gap-x-6 scrollbar-none overflow-x-auto -mx-4 -my-1 px-4 py-1 md:gap-x-8">
             {/* Platform */}
             <div className="flex shrink-0 flex-col gap-y-0.5">
@@ -238,7 +238,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
           </div>
         </section>
 
-        {/* Filter Bar with Content Type Tabs - AppSource Exact Style */}
+        {/* Filter Bar with Content Type Tabs */}
         <div className="flex flex-col gap-y-2 mt-8">
           {/* Mobile Tabs */}
           <div className="flex md:hidden">

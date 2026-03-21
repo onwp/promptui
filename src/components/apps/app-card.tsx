@@ -15,9 +15,9 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
 
   return (
     <Link href={appUrl} className="group/cell relative flex flex-col gap-y-4">
-      {/* Card Container - AppSource exact: gray rounded container with aspect ratio */}
+      {/* Card Container - gray rounded container with aspect ratio */}
       <div className={`relative overflow-hidden rounded-[28px] bg-[#1a1a1a] transition-colors duration-200 group-hover/cell:bg-[#222] ${isWeb ? 'aspect-square' : 'aspect-[11/14] 2xl:aspect-[10/14]'}`}>
-        {/* New Badge - AppSource style: top-left with 16px offset */}
+        {/* New Badge - top-left with 16px offset */}
         {app.isNew && (
           <div className="pointer-events-none absolute left-4 top-4 z-10">
             <div className="inline-flex items-center justify-center rounded-lg px-2 py-1 bg-[#27272a] text-foreground backdrop-blur-sm text-caption-bold">
@@ -47,7 +47,7 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
             )}
           </div>
         ) : (
-          /* iOS: Phone inside gray container - AppSource exact: 85% height, 25% horizontal padding */
+          /* iOS: Phone inside gray container - 85% height, 25% horizontal padding */
           <div className="flex size-full items-center justify-center px-[25%] 2xl:px-[22.5%]">
             <div className="relative overflow-hidden rounded-[28px]" style={{ height: '85%', aspectRatio: '0.462544 / 1' }}>
               {screenUrl ? (
@@ -70,7 +70,7 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
         )}
       </div>
 
-      {/* App Info - AppSource exact: gap-x-2 (8px), 40px icon */}
+      {/* App Info - gap-x-2 (8px), 40px icon */}
       <section className="flex w-full items-center gap-x-2">
         {/* App Icon - 40px with 30% border radius */}
         <div className="relative flex-shrink-0">
@@ -89,7 +89,7 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
           )}
         </div>
 
-        {/* Text - AppSource typography */}
+        {/* Text - Typography */}
         <div className="flex min-w-0 grow flex-col">
           <h3 className="truncate text-compact-bold">{app.name}</h3>
           {app.tagline && (
