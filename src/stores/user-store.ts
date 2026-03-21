@@ -16,5 +16,12 @@ export const useUserStore = create<UserState>((set, get) => ({
   isLoading: true,
   setUser: (user) => set({ user }),
   setLoading: (isLoading) => set({ isLoading }),
-  isPro: () => get().user?.subscriptionTier === 'pro',
+  isPro: () => {
+    const user = get().user
+    if (!user) return false
+    const tier = user.subscriptionTier
+    if (tier !== 'pro' && tier !== 'max') return false
+    if (user.subscriptionEndsAt && new Date(user.subscriptionEndsAt) <= new Date()) return false
+    return true
+  },
 }))

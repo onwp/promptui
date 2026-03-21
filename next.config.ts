@@ -6,8 +6,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'bytescale.app-source.com',
-        pathname: '/**',
+        hostname: '**',
       },
     ],
   },

@@ -13,7 +13,7 @@ export async function POST() {
     );
   }
 
-  const rl = rateLimit(`checkout:${user.id}`, { maxRequests: 5, windowMs: 60_000 });
+  const rl = await rateLimit(`checkout:${user.id}`, { maxRequests: 5, windowMs: 60_000 });
   if (!rl.allowed) {
     return NextResponse.json(
       { error: "Too many requests" },

@@ -25,7 +25,7 @@ export async function createCollection(name: string, description?: string) {
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
+  const rl = await rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -76,7 +76,7 @@ export async function updateCollection(
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
+  const rl = await rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -121,7 +121,7 @@ export async function deleteCollection(collectionId: string) {
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
+  const rl = await rateLimit(`collection:${user.id}`, { maxRequests: 15, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -152,7 +152,7 @@ export async function addToCollection(collectionId: string, screenId: string) {
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`collection:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`collection:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -212,7 +212,7 @@ export async function removeFromCollection(
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`collection:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`collection:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }

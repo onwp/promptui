@@ -11,6 +11,7 @@ import {
   ratePromptSchema,
 } from "@/lib/validations/screens";
 import { rateLimit } from "@/lib/rate-limit";
+import { FREE_SAVES_LIMIT } from "@/lib/constants";
 
 export async function saveScreen(screenId: string) {
   const validation = saveScreenSchema.safeParse({ screenId });
@@ -24,7 +25,7 @@ export async function saveScreen(screenId: string) {
     return { error: "You must be logged in to save screens" };
   }
 
-  const rl = rateLimit(`save:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`save:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -58,10 +59,10 @@ export async function saveScreen(screenId: string) {
       .from(savedScreens)
       .where(eq(savedScreens.userId, user.id));
 
-    if (Number(savedCount[0]?.count ?? 0) >= 50) {
+    if (Number(savedCount[0]?.count ?? 0) >= FREE_SAVES_LIMIT) {
       return {
         error:
-          "Free users can save up to 50 screens. Upgrade to Pro for unlimited saves.",
+          `Free users can save up to ${FREE_SAVES_LIMIT} screens. Upgrade to Pro for unlimited saves.`,
       };
     }
   }
@@ -91,7 +92,7 @@ export async function unsaveScreen(screenId: string) {
     return { error: "You must be logged in" };
   }
 
-  const rl = rateLimit(`unsave:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`unsave:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -125,7 +126,7 @@ export async function rateApp(appId: string, rating: number) {
     return { error: "You must be logged in to rate apps" };
   }
 
-  const rl = rateLimit(`rate-app:${user.id}`, { maxRequests: 20, windowMs: 60_000 });
+  const rl = await rateLimit(`rate-app:${user.id}`, { maxRequests: 20, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }
@@ -170,7 +171,7 @@ export async function ratePrompt(promptId: string, isPositive: boolean) {
     return { error: "You must be logged in to rate prompts" };
   }
 
-  const rl = rateLimit(`rate-prompt:${user.id}`, { maxRequests: 20, windowMs: 60_000 });
+  const rl = await rateLimit(`rate-prompt:${user.id}`, { maxRequests: 20, windowMs: 60_000 });
   if (!rl.allowed) {
     return { error: "Too many requests. Please try again later." };
   }

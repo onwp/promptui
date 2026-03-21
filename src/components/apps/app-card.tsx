@@ -38,7 +38,6 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
                   fill
                   className="object-cover object-top"
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  unoptimized
                 />
               </div>
             ) : (
@@ -58,7 +57,6 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
                   fill
                   className="object-cover object-top rounded-[28px]"
                   sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  unoptimized
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center bg-muted/30 rounded-[28px]">
@@ -83,7 +81,6 @@ export function AppCard({ app, screenUrl }: AppCardProps) {
               width={40}
               height={40}
               className="rounded-[30%]"
-              unoptimized
             />
           ) : (
             <div className="h-10 w-10 rounded-[30%] bg-muted flex items-center justify-center">

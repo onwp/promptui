@@ -34,7 +34,6 @@ export function FlowCard({ flow, appSlug }: FlowCardProps) {
                     fill
                     className="object-cover object-top"
                     sizes="80px"
-                    unoptimized
                   />
                 ) : (
                   <div className="size-full bg-muted" />

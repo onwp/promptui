@@ -8,6 +8,7 @@ import { apps, appCategories, flows, flowScreens, screens as screensTable } from
 import { Header } from '@/components/layout'
 import { FlowCard } from '@/components/flows'
 import { getHeaderUser } from '@/lib/auth/server'
+import { RatingStars } from '@/components/shared'
 import type { Platform, Screen } from '@/types'
 
 interface FlowsPageProps {
@@ -32,35 +33,6 @@ export async function generateMetadata({ params }: FlowsPageProps): Promise<Meta
     title: `${appName} - Flows`,
     description: `Browse ${appName} user flows and get AI prompts to recreate them.`,
   }
-}
-
-// Star rating component
-function RatingStars({ rating }: { rating: number }) {
-  const fullStars = Math.floor(rating)
-  const hasHalf = rating % 1 >= 0.5
-
-  return (
-    <div className="flex gap-x-[2px]">
-      {[...Array(5)].map((_, i) => (
-        <svg
-          key={i}
-          xmlns="http://www.w3.org/2000/svg"
-          width="12"
-          height="12"
-          viewBox="0 0 20 20"
-          className={`size-3 ${
-            i < fullStars
-              ? 'fill-foreground'
-              : i === fullStars && hasHalf
-                ? 'fill-foreground/50'
-                : 'fill-muted'
-          }`}
-        >
-          <path d="M10.0024 15.9827L16.2622 19L14.5531 12.5059L19 6.88096H12.8148L10.0024 1L7.1899 6.88096H1L5.45167 12.5105L3.74716 19L10.0024 15.9827Z" />
-        </svg>
-      ))}
-    </div>
-  )
 }
 
 export default async function FlowsPage({ params }: FlowsPageProps) {
@@ -187,7 +159,6 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
                     alt={`${appName} icon`}
                     fill
                     className="rounded-[30%] object-cover"
-                    unoptimized
                   />
                 ) : (
                   <div className="size-full bg-muted flex items-center justify-center">
@@ -206,7 +177,6 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
                     alt={`${appName} icon`}
                     fill
                     className="rounded-[30%] object-cover"
-                    unoptimized
                   />
                 ) : (
                   <div className="size-full bg-muted flex items-center justify-center">

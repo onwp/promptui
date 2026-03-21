@@ -1,4 +1,5 @@
-const rateLimitMap = new Map<string, { count: number; resetTime: number }>()
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
 
 interface RateLimitResult {
   allowed: boolean
@@ -7,12 +8,46 @@ interface RateLimitResult {
 }
 
 /**
- * Simple in-memory rate limiter.
- * For production with multiple instances, replace with Redis-based limiter.
+ * Rate limiter backed by Upstash Redis when UPSTASH_REDIS_REST_URL is set,
+ * otherwise falls back to a best-effort in-memory limiter for local dev.
  */
-export function rateLimit(
+
+// Upstash Redis-backed limiter (production)
+let redis: Redis | null = null
+const upstashLimiters = new Map<string, Ratelimit>()
+
+function getUpstashLimiter(maxRequests: number, windowMs: number): Ratelimit | null {
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    return null
+  }
+
+  if (!redis) {
+    redis = new Redis({
+      url: process.env.UPSTASH_REDIS_REST_URL,
+      token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    })
+  }
+
+  const cacheKey = `${maxRequests}:${windowMs}`
+  let limiter = upstashLimiters.get(cacheKey)
+  if (!limiter) {
+    const windowSec = Math.max(1, Math.ceil(windowMs / 1000))
+    limiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(maxRequests, `${windowSec} s`),
+    })
+    upstashLimiters.set(cacheKey, limiter)
+  }
+  return limiter
+}
+
+// In-memory fallback (local dev only — NOT reliable on serverless)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>()
+
+function inMemoryRateLimit(
   key: string,
-  { maxRequests = 20, windowMs = 60_000 }: { maxRequests?: number; windowMs?: number } = {}
+  maxRequests: number,
+  windowMs: number
 ): RateLimitResult {
   const now = Date.now()
   const entry = rateLimitMap.get(key)
@@ -33,12 +68,21 @@ export function rateLimit(
   return { allowed: true, remaining, resetIn }
 }
 
-// Cleanup stale entries every 5 minutes
-setInterval(() => {
-  const now = Date.now()
-  for (const [key, entry] of rateLimitMap) {
-    if (now > entry.resetTime) {
-      rateLimitMap.delete(key)
+export async function rateLimit(
+  key: string,
+  { maxRequests = 20, windowMs = 60_000 }: { maxRequests?: number; windowMs?: number } = {}
+): Promise<RateLimitResult> {
+  const upstash = getUpstashLimiter(maxRequests, windowMs)
+
+  if (upstash) {
+    const result = await upstash.limit(key)
+    return {
+      allowed: result.success,
+      remaining: result.remaining,
+      resetIn: Math.max(0, result.reset - Date.now()),
     }
   }
-}, 5 * 60_000).unref?.()
+
+  // Fallback: in-memory for local dev
+  return inMemoryRateLimit(key, maxRequests, windowMs)
+}

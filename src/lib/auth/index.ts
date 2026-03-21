@@ -16,34 +16,28 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     minPasswordLength: 8,
   },
-  hooks: {
-    after: [
-      {
-        matcher(context) {
-          return context.path === "/sign-up/email" || context.path === "/callback/:id";
-        },
-        async handler(ctx) {
-          const newUser = ctx.context?.newUser ?? ctx.body?.user;
-          if (newUser?.id) {
-            try {
-              await db
-                .insert(userProfiles)
-                .values({
-                  id: newUser.id,
-                  displayName: newUser.name || null,
-                  avatarUrl: newUser.image || null,
-                })
-                .onConflictDoNothing();
-            } catch (error) {
-              logger.error("Failed to create user profile", {
-                userId: newUser.id,
-                error: error instanceof Error ? error.message : "Unknown",
-              });
-            }
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          try {
+            await db
+              .insert(userProfiles)
+              .values({
+                id: user.id,
+                displayName: user.name || null,
+                avatarUrl: user.image || null,
+              })
+              .onConflictDoNothing();
+          } catch (error) {
+            logger.error("Failed to create user profile", {
+              userId: user.id,
+              error: error instanceof Error ? error.message : "Unknown",
+            });
           }
         },
       },
-    ],
+    },
   },
   socialProviders: {
     ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET

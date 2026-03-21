@@ -23,7 +23,6 @@ export function UIElementCard({ element }: UIElementCardProps) {
             fill
             className="rounded-xl size-full bg-secondary object-cover object-center"
             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            unoptimized
           />
         ) : (
           <div className="rounded-xl size-full bg-secondary flex items-center justify-center">

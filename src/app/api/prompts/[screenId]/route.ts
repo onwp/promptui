@@ -29,7 +29,7 @@ export async function GET(
     );
   }
 
-  const rl = rateLimit(`prompts:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
+  const rl = await rateLimit(`prompts:${user.id}`, { maxRequests: 30, windowMs: 60_000 });
   if (!rl.allowed) {
     return NextResponse.json(
       { error: { code: "RATE_LIMITED", message: "Too many requests" } },

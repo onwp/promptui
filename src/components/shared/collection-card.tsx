@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export interface CollectionCardData {
@@ -29,8 +28,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
   const ownerInitial = ownerName[0]?.toUpperCase() || 'A'
 
   return (
-    <Link
-      href={`/community/${collection.id}`}
+    <div
       className="group flex flex-col gap-3"
     >
       {/* Preview Grid - 2x2 layout with first image larger */}
@@ -45,7 +43,6 @@ export function CollectionCard({ collection }: CollectionCardProps) {
                 fill
                 className="object-cover object-top bg-secondary"
                 sizes="(max-width: 768px) 60vw, (max-width: 1024px) 30vw, 20vw"
-                unoptimized
               />
             </div>
             {/* Small previews - right column */}
@@ -57,7 +54,6 @@ export function CollectionCard({ collection }: CollectionCardProps) {
                   fill
                   className="object-cover object-top bg-secondary"
                   sizes="(max-width: 768px) 30vw, (max-width: 1024px) 15vw, 10vw"
-                  unoptimized
                 />
               </div>
             ))}
@@ -101,6 +97,6 @@ export function CollectionCard({ collection }: CollectionCardProps) {
           </span>
         </div>
       </div>
-    </Link>
+    </div>
   )
 }

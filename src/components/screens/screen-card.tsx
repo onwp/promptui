@@ -36,7 +36,6 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
               fill
               className={`${borderRadius} size-full bg-secondary object-cover object-top`}
               sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
-              unoptimized
             />
           ) : (
             <div className={`${borderRadius} size-full bg-secondary flex items-center justify-center`}>

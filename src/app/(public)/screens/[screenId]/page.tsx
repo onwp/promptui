@@ -105,19 +105,20 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
   }
 
   // Fetch prev/next screens from the same app for navigation
-  // Use desc for prev (nearest predecessor) and asc for next (nearest successor)
+  // Use uploadDate for stable ordering (UUID comparison is random)
+  const currentDate = screen.uploadDate ?? new Date()
   const [prevScreen, nextScreen] = await Promise.all([
     db
       .select({ id: screens.id })
       .from(screens)
-      .where(and(eq(screens.appId, app.id), lt(screens.id, screenId)))
-      .orderBy(desc(screens.id))
+      .where(and(eq(screens.appId, app.id), lt(screens.uploadDate, currentDate)))
+      .orderBy(desc(screens.uploadDate))
       .limit(1),
     db
       .select({ id: screens.id })
       .from(screens)
-      .where(and(eq(screens.appId, app.id), gt(screens.id, screenId)))
-      .orderBy(screens.id)
+      .where(and(eq(screens.appId, app.id), gt(screens.uploadDate, currentDate)))
+      .orderBy(screens.uploadDate)
       .limit(1),
   ])
 
@@ -137,7 +138,6 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
                 alt={app.name}
                 fill
                 className="object-cover"
-                unoptimized
               />
             ) : (
               <div className="size-full flex items-center justify-center">
@@ -186,7 +186,6 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
                 className="object-cover"
                 sizes="(max-width: 768px) 80vw, 40vw"
                 priority
-                unoptimized
               />
             ) : (
               <div className="size-full flex items-center justify-center bg-neutral-800">

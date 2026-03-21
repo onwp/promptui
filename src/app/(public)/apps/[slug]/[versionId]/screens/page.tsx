@@ -8,6 +8,7 @@ import { Header } from '@/components/layout'
 import { ScreenGrid } from '@/components/screens'
 import { getHeaderUser, getUser } from '@/lib/auth/server'
 import { AppActionButtons } from './app-actions'
+import { RatingStars } from '@/components/shared'
 import type { Screen, Platform } from '@/types'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -35,35 +36,6 @@ export async function generateMetadata({ params }: AppDetailPageProps): Promise<
     title: appName,
     description: `Browse ${appName} UI screens and get AI prompts to recreate them.`,
   }
-}
-
-// Star rating component
-function RatingStars({ rating }: { rating: number }) {
-  const fullStars = Math.floor(rating)
-  const hasHalf = rating % 1 >= 0.5
-
-  return (
-    <div className="flex gap-x-[2px]">
-      {[...Array(5)].map((_, i) => (
-        <svg
-          key={i}
-          xmlns="http://www.w3.org/2000/svg"
-          width="12"
-          height="12"
-          viewBox="0 0 20 20"
-          className={`size-3 ${
-            i < fullStars
-              ? 'fill-foreground'
-              : i === fullStars && hasHalf
-                ? 'fill-foreground/50'
-                : 'fill-muted'
-          }`}
-        >
-          <path d="M10.0024 15.9827L16.2622 19L14.5531 12.5059L19 6.88096H12.8148L10.0024 1L7.1899 6.88096H1L5.45167 12.5105L3.74716 19L10.0024 15.9827Z" />
-        </svg>
-      ))}
-    </div>
-  )
 }
 
 export default async function AppDetailPage({ params }: AppDetailPageProps) {
@@ -166,7 +138,6 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     alt={`${appName} icon`}
                     fill
                     className="rounded-[30%] object-cover"
-                    unoptimized
                   />
                 ) : (
                   <div className="size-full bg-muted flex items-center justify-center">
@@ -185,7 +156,6 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
                     alt={`${appName} icon`}
                     fill
                     className="rounded-[30%] object-cover"
-                    unoptimized
                   />
                 ) : (
                   <div className="size-full bg-muted flex items-center justify-center">

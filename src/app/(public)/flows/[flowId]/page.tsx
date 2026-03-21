@@ -150,7 +150,6 @@ export default async function FlowDetailPage({ params }: FlowDetailPageProps) {
                   alt={`${app.name} icon`}
                   fill
                   className="rounded-[30%] object-cover"
-                  unoptimized
                 />
               </div>
             )}
@@ -225,7 +224,6 @@ export default async function FlowDetailPage({ params }: FlowDetailPageProps) {
                         fill
                         className="object-cover object-top"
                         sizes={isWeb ? '240px' : '120px'}
-                        unoptimized
                       />
                       {/* Inset border */}
                       <div className={`absolute inset-0 ${isWeb ? 'rounded-lg' : 'rounded-[20px]'} pointer-events-none shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]`} />
