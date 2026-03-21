@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { X, ChevronLeft, ChevronRight, Heart, Copy, Check } from 'lucide-react'
@@ -33,6 +33,21 @@ export function ScreenModal({
   isPro = false,
 }: ScreenModalProps) {
   const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null)
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  // Keyboard navigation (ArrowLeft/Right)
+  useEffect(() => {
+    if (!isOpen) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' && hasPrev) onPrev?.()
+      if (e.key === 'ArrowRight' && hasNext) onNext?.()
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [isOpen, hasPrev, hasNext, onPrev, onNext])
+
+  // Cleanup copy timer on unmount
+  useEffect(() => () => clearTimeout(copyTimerRef.current), [])
 
   if (!screen) return null
 
@@ -40,7 +55,8 @@ export function ScreenModal({
     try {
       await navigator.clipboard.writeText(prompt.promptText)
       setCopiedPrompt(prompt.id)
-      setTimeout(() => setCopiedPrompt(null), 2000)
+      clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopiedPrompt(null), 2000)
     } catch {
       // Clipboard API can fail if page isn't focused or permissions denied
     }
@@ -57,6 +73,7 @@ export function ScreenModal({
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Previous screen"
                 className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm"
                 onClick={onPrev}
               >
@@ -67,6 +84,7 @@ export function ScreenModal({
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Next screen"
                 className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 backdrop-blur-sm"
                 onClick={onNext}
               >
@@ -79,7 +97,7 @@ export function ScreenModal({
               {screen.imageUrl ? (
                 <Image
                   src={screen.imageUrl}
-                  alt="Screen"
+                  alt={`${screen.app?.name || 'App'} screen screenshot`}
                   fill
                   className="object-contain rounded-lg"
                   sizes="50vw"
@@ -116,10 +134,10 @@ export function ScreenModal({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" aria-label="Favorite">
                   <Heart className="h-4 w-4" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={onClose}>
+                <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>

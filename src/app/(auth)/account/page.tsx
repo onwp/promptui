@@ -97,7 +97,7 @@ export default async function AccountPage() {
           </div>
           <AccountActions
             isPro={isPro}
-            customerId={profile?.lemonsqueezyCustomerId || null}
+            hasCustomerId={!!profile?.lemonsqueezyCustomerId}
           />
         </section>
 

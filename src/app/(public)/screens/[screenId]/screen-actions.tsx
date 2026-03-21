@@ -61,7 +61,7 @@ export function CopyButton({ imageUrl }: { imageUrl: string | null }) {
       className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-white text-sm font-medium hover:bg-white/20 transition-colors"
     >
       {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-      <span>{copied ? "Copied!" : "Copy"}</span>
+      <span>{copied ? "Copied!" : "Copy Image URL"}</span>
     </button>
   );
 }

@@ -10,7 +10,7 @@ interface AppCardProps {
 }
 
 export function AppCard({ app, screenUrl }: AppCardProps) {
-  const appUrl = `/apps/${app.slug}/${app.versions?.[0]?.id || 'latest'}/screens`
+  const appUrl = `/apps/${app.slug}/latest/screens`
   const isWeb = app.platform === 'web'
 
   return (

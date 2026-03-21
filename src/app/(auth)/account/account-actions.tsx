@@ -6,15 +6,15 @@ import { PricingModal } from "@/components/pricing";
 
 interface AccountActionsProps {
   isPro: boolean;
-  customerId: string | null;
+  hasCustomerId: boolean;
 }
 
-export function AccountActions({ isPro, customerId }: AccountActionsProps) {
+export function AccountActions({ isPro, hasCustomerId }: AccountActionsProps) {
   const [pricingOpen, setPricingOpen] = useState(false);
   const [isLoadingPortal, setIsLoadingPortal] = useState(false);
 
   const handleManageBilling = async () => {
-    if (!customerId) return;
+    if (!hasCustomerId) return;
     setIsLoadingPortal(true);
     try {
       const res = await fetch(`/api/billing-portal`, { method: "POST" });
@@ -35,7 +35,7 @@ export function AccountActions({ isPro, customerId }: AccountActionsProps) {
 
   return (
     <div className="mt-4">
-      {isPro && customerId ? (
+      {isPro && hasCustomerId ? (
         <Button
           variant="outline"
           size="sm"

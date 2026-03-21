@@ -6,7 +6,9 @@ const authRoutes = ["/auth/login", "/auth/signup"];
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Check for session token in cookies
+  // Cookie-presence check only — middleware runs on the edge and cannot call the DB
+  // to verify session validity. Real auth is enforced by getUser() in server components
+  // and server actions. This is a UX optimization to redirect early, not a security gate.
   const sessionToken = request.cookies.get("better-auth.session_token")?.value;
   const isAuthenticated = !!sessionToken;
 
