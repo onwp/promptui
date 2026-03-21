@@ -236,7 +236,7 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
 
           {/* Right: Action Buttons */}
           <div className="flex items-center gap-2 shrink-0 ml-4">
-            <SaveButton screenId={screenId} imageUrl={screen.imageUrl} isSaved={isSaved} />
+            <SaveButton screenId={screenId} isSaved={isSaved} />
             <CopyButton imageUrl={screen.imageUrl} />
             <button className="flex items-center justify-center size-10 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
               <MoreHorizontal className="size-5" />

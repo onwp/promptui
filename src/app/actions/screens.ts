@@ -149,7 +149,7 @@ export async function rateApp(appId: string, rating: number) {
     // Atomically recalculate and update app aggregate rating in a single statement
     await db.execute(sql`
       UPDATE apps SET
-        rating = COALESCE((SELECT ROUND(AVG(rating)::numeric, 1)::text FROM app_ratings WHERE app_id = ${appId}), '0'),
+        rating = COALESCE((SELECT ROUND(AVG(rating)::numeric, 2) FROM app_ratings WHERE app_id = ${appId}), 0),
         rating_count = COALESCE((SELECT COUNT(*)::int FROM app_ratings WHERE app_id = ${appId}), 0)
       WHERE id = ${appId}
     `)

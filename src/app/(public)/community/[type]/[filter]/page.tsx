@@ -127,7 +127,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
       )
     )
     .orderBy(collectionScreens.addedAt)
-    .limit(collectionIds.length * 10)
+    .limit(Math.min(collectionIds.length * 10, 300))
 
   // Group preview screens by collection (max 3 each)
   const previewMap = new Map<string, { id: string; thumbnailUrl: string | null; imageUrl: string }[]>()

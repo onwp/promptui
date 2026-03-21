@@ -72,6 +72,7 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
       .select()
       .from(flows)
       .where(eq(flows.appId, app.id))
+      .limit(200)
 
     if (dbFlows.length > 0) {
       const flowIds = dbFlows.map(f => f.id)

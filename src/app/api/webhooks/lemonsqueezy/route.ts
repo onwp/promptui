@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { userProfiles } from "@/db/schema";
+import { userProfiles, user } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { env } from "@/lib/env";
+import { sendEmail, SubscriptionConfirmedEmail } from "@/lib/email";
 import type { SubscriptionTier } from "@/types/database";
 
-// In-memory dedup set for webhook replay protection.
+// In-memory dedup set for webhook replay protection (capped to prevent memory leak).
 // For multi-instance production, replace with a DB table or Redis key.
+const MAX_DEDUP_ENTRIES = 5_000
 const globalForWebhooks = globalThis as unknown as { processedWebhookIds?: Set<string> }
 const processedWebhookIds = globalForWebhooks.processedWebhookIds ??= new Set<string>()
 
@@ -83,9 +85,9 @@ export async function POST(request: NextRequest) {
           subscriptionEndsAt,
         };
 
+        let result: { id: string }[] = [];
         try {
           // Try user_id from custom_data first (available on initial checkout)
-          let result: { id: string }[] = [];
           if (userId) {
             result = await db
               .update(userProfiles)
@@ -123,6 +125,26 @@ export async function POST(request: NextRequest) {
         }
 
         logger.info("Subscription event processed", { eventName, userId, tier });
+
+        // Send subscription confirmation email (non-blocking)
+        if (eventName === "subscription_created" && tier === "pro" && result.length > 0 && env.POSTMARK_API_TOKEN) {
+          const userRecord = await db
+            .select({ email: user.email, name: user.name })
+            .from(user)
+            .where(eq(user.id, result[0].id))
+            .limit(1);
+          if (userRecord[0]?.email) {
+            sendEmail({
+              to: userRecord[0].email,
+              subject: "Your PromptUI Pro subscription is active",
+              react: SubscriptionConfirmedEmail({ name: userRecord[0].name || "there", plan: "pro" }),
+            }).catch((err) => {
+              logger.error("Failed to send subscription email", {
+                error: err instanceof Error ? err.message : "Unknown",
+              });
+            });
+          }
+        }
         break;
       }
 
@@ -200,8 +222,12 @@ export async function POST(request: NextRequest) {
         logger.warn("Unhandled webhook event", { eventName });
     }
 
-    // Mark as processed to prevent replay
+    // Mark as processed to prevent replay (evict oldest when cap reached)
     if (webhookId) {
+      if (processedWebhookIds.size >= MAX_DEDUP_ENTRIES) {
+        const oldest = processedWebhookIds.values().next().value
+        if (oldest) processedWebhookIds.delete(oldest)
+      }
       processedWebhookIds.add(webhookId)
     }
 

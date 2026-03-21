@@ -4,13 +4,12 @@ import { useState, useTransition } from "react";
 import { Bookmark, Copy, Check, Share2, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { saveScreen, unsaveScreen } from "@/app/actions/screens";
 
-interface ScreenActionsProps {
+interface SaveButtonProps {
   screenId: string;
-  imageUrl: string | null;
   isSaved?: boolean;
 }
 
-export function SaveButton({ screenId, isSaved: initialSaved = false }: ScreenActionsProps) {
+export function SaveButton({ screenId, isSaved: initialSaved = false }: SaveButtonProps) {
   const [isSaved, setIsSaved] = useState(initialSaved);
   const [isPending, startTransition] = useTransition();
 

@@ -6,7 +6,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: 'bytescale.app-source.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.upcdn.io',
+        pathname: '/**',
       },
     ],
   },
