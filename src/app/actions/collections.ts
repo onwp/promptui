@@ -82,7 +82,7 @@ export async function updateCollection(
   }
 
   // Only include fields that were explicitly provided to avoid clearing existing values
-  const setData: Record<string, unknown> = {};
+  const setData: Partial<{ name: string; description: string | null; isPublic: boolean }> = {};
   if (validation.data.name !== undefined) setData.name = validation.data.name;
   if (validation.data.description !== undefined) setData.description = validation.data.description;
   if (validation.data.isPublic !== undefined) setData.isPublic = validation.data.isPublic;

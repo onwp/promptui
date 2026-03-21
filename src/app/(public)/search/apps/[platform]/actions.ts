@@ -103,6 +103,7 @@ async function searchApps({
   const whereConditions = [eq(appsTable.platform, platform)]
 
   if (candidateAppIds) {
+    if (candidateAppIds.size === 0) return []
     whereConditions.push(inArray(appsTable.id, [...candidateAppIds]))
   }
 

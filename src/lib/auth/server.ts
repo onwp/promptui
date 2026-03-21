@@ -25,6 +25,16 @@ export async function getHeaderUser() {
   const user = session?.user;
   if (!user) return null;
 
+  // Ensure profile exists (self-healing if databaseHooks.user.create.after failed)
+  await db
+    .insert(userProfiles)
+    .values({
+      id: user.id,
+      displayName: user.name || null,
+      avatarUrl: user.image || null,
+    })
+    .onConflictDoNothing();
+
   const profile = await db
     .select()
     .from(userProfiles)

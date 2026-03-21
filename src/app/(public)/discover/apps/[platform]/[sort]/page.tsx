@@ -46,7 +46,8 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
   if (!['latest', 'popular'].includes(sort)) {
     notFound()
   }
-  const { category: selectedCategory, search: searchQuery } = await searchParams
+  const { category: selectedCategory, search: rawSearch } = await searchParams
+  const searchQuery = rawSearch?.slice(0, 200)
   const headerUser = await getHeaderUser()
 
   // Fetch unique categories for this platform from the database
