@@ -125,6 +125,7 @@ export const promptRatings = pgTable(
   (table) => ({
     userPromptUnique: unique("prompt_ratings_user_prompt_unique").on(table.userId, table.promptId),
     promptIdIdx: index("prompt_ratings_prompt_id_idx").on(table.promptId),
+    userIdIdx: index("prompt_ratings_user_id_idx").on(table.userId),
   })
 );
 
@@ -145,6 +146,21 @@ export const collectionsRelations = relations(collections, ({ one, many }) => ({
 export const savedScreensRelations = relations(savedScreens, ({ one }) => ({
   user: one(userProfiles, { fields: [savedScreens.userId], references: [userProfiles.id] }),
   screen: one(screens, { fields: [savedScreens.screenId], references: [screens.id] }),
+}));
+
+export const collectionScreensRelations = relations(collectionScreens, ({ one }) => ({
+  collection: one(collections, { fields: [collectionScreens.collectionId], references: [collections.id] }),
+  screen: one(screens, { fields: [collectionScreens.screenId], references: [screens.id] }),
+}));
+
+export const appRatingsRelations = relations(appRatings, ({ one }) => ({
+  user: one(userProfiles, { fields: [appRatings.userId], references: [userProfiles.id] }),
+  app: one(apps, { fields: [appRatings.appId], references: [apps.id] }),
+}));
+
+export const promptRatingsRelations = relations(promptRatings, ({ one }) => ({
+  user: one(userProfiles, { fields: [promptRatings.userId], references: [userProfiles.id] }),
+  prompt: one(prompts, { fields: [promptRatings.promptId], references: [prompts.id] }),
 }));
 
 // Type exports

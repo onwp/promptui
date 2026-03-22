@@ -25,6 +25,7 @@ interface SendEmailOptions {
 
 export async function sendEmail({ to, subject, react, from }: SendEmailOptions) {
   const html = await render(react)
+  const text = await render(react, { plainText: true })
 
   try {
     const result = await getClient().sendEmail({
@@ -32,6 +33,7 @@ export async function sendEmail({ to, subject, react, from }: SendEmailOptions) 
       To: to,
       Subject: subject,
       HtmlBody: html,
+      TextBody: text,
       MessageStream: 'outbound',
     })
 

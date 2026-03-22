@@ -1,5 +1,5 @@
 {
-  "id": "6d523f9c-966e-404d-8675-907fc7565e44",
+  "id": "3c815042-8242-41cb-9818-0c4651bab1d4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -390,6 +390,19 @@
             "id"
           ],
           "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "flows_parent_flow_id_flows_id_fk": {
+          "name": "flows_parent_flow_id_flows_id_fk",
+          "tableFrom": "flows",
+          "tableTo": "flows",
+          "columnsFrom": [
+            "parent_flow_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -1135,6 +1148,21 @@
           "columns": [
             {
               "expression": "prompt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "prompt_ratings_user_id_idx": {
+          "name": "prompt_ratings_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

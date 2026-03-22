@@ -10,6 +10,7 @@ import {
   Link,
   Preview,
 } from '@react-email/components'
+import { EmailFooter } from './email-footer'
 
 interface WelcomeEmailProps {
   name: string
@@ -50,6 +51,7 @@ export function WelcomeEmail({ name }: WelcomeEmailProps) {
             <Text style={footer}>
               — The PromptUI Team
             </Text>
+            <EmailFooter />
           </Section>
         </Container>
       </Body>

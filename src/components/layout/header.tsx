@@ -216,8 +216,8 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
                     <DropdownMenuItem
                       onClick={async () => {
                         await signOut()
-                        router.push('/auth/login')
                         router.refresh()
+                        router.push('/auth/login')
                       }}
                     >
                       Sign Out

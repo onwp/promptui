@@ -195,6 +195,7 @@ ALTER TABLE "app_versions" ADD CONSTRAINT "app_versions_app_id_apps_id_fk" FOREI
 ALTER TABLE "flow_screens" ADD CONSTRAINT "flow_screens_flow_id_flows_id_fk" FOREIGN KEY ("flow_id") REFERENCES "public"."flows"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "flow_screens" ADD CONSTRAINT "flow_screens_screen_id_screens_id_fk" FOREIGN KEY ("screen_id") REFERENCES "public"."screens"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "flows" ADD CONSTRAINT "flows_app_id_apps_id_fk" FOREIGN KEY ("app_id") REFERENCES "public"."apps"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "flows" ADD CONSTRAINT "flows_parent_flow_id_flows_id_fk" FOREIGN KEY ("parent_flow_id") REFERENCES "public"."flows"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "prompts" ADD CONSTRAINT "prompts_screen_id_screens_id_fk" FOREIGN KEY ("screen_id") REFERENCES "public"."screens"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "screen_elements" ADD CONSTRAINT "screen_elements_screen_id_screens_id_fk" FOREIGN KEY ("screen_id") REFERENCES "public"."screens"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "screen_patterns" ADD CONSTRAINT "screen_patterns_screen_id_screens_id_fk" FOREIGN KEY ("screen_id") REFERENCES "public"."screens"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -226,5 +227,6 @@ CREATE INDEX "ui_elements_screen_id_idx" ON "ui_elements" USING btree ("screen_i
 CREATE INDEX "app_ratings_app_id_idx" ON "app_ratings" USING btree ("app_id");--> statement-breakpoint
 CREATE INDEX "collections_user_id_idx" ON "collections" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "prompt_ratings_prompt_id_idx" ON "prompt_ratings" USING btree ("prompt_id");--> statement-breakpoint
+CREATE INDEX "prompt_ratings_user_id_idx" ON "prompt_ratings" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "saved_screens_user_id_idx" ON "saved_screens" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "user_profiles_ls_customer_id_idx" ON "user_profiles" USING btree ("lemonsqueezy_customer_id");

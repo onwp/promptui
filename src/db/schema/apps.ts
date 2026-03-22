@@ -134,7 +134,7 @@ export const flows = pgTable(
       .references(() => apps.id, { onDelete: "cascade" }),
     name: varchar("name", { length: 255 }).notNull(),
     flowAction: varchar("flow_action", { length: 100 }),
-    parentFlowId: uuid("parent_flow_id"),
+    parentFlowId: uuid("parent_flow_id").references((): any => flows.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   },
   (table) => ({
@@ -222,6 +222,34 @@ export const screensRelations = relations(screens, ({ one, many }) => ({
 
 export const promptsRelations = relations(prompts, ({ one }) => ({
   screen: one(screens, { fields: [prompts.screenId], references: [screens.id] }),
+}));
+
+export const appCategoriesRelations = relations(appCategories, ({ one }) => ({
+  app: one(apps, { fields: [appCategories.appId], references: [apps.id] }),
+}));
+
+export const screenPatternsRelations = relations(screenPatterns, ({ one }) => ({
+  screen: one(screens, { fields: [screenPatterns.screenId], references: [screens.id] }),
+}));
+
+export const screenElementsRelations = relations(screenElements, ({ one }) => ({
+  screen: one(screens, { fields: [screenElements.screenId], references: [screens.id] }),
+}));
+
+export const flowsRelations = relations(flows, ({ one, many }) => ({
+  app: one(apps, { fields: [flows.appId], references: [apps.id] }),
+  parent: one(flows, { fields: [flows.parentFlowId], references: [flows.id], relationName: 'parentChild' }),
+  children: many(flows, { relationName: 'parentChild' }),
+  flowScreens: many(flowScreens),
+}));
+
+export const flowScreensRelations = relations(flowScreens, ({ one }) => ({
+  flow: one(flows, { fields: [flowScreens.flowId], references: [flows.id] }),
+  screen: one(screens, { fields: [flowScreens.screenId], references: [screens.id] }),
+}));
+
+export const uiElementsRelations = relations(uiElements, ({ one }) => ({
+  screen: one(screens, { fields: [uiElements.screenId], references: [screens.id] }),
 }));
 
 // Type exports

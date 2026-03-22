@@ -10,6 +10,7 @@ import {
   Link,
   Preview,
 } from '@react-email/components'
+import { EmailFooter } from './email-footer'
 
 interface SubscriptionConfirmedEmailProps {
   name: string
@@ -52,6 +53,7 @@ export function SubscriptionConfirmedEmail({ name, plan }: SubscriptionConfirmed
             <Text style={footer}>
               — The PromptUI Team
             </Text>
+            <EmailFooter />
           </Section>
         </Container>
       </Body>
