@@ -134,25 +134,26 @@ export async function rateApp(appId: string, rating: number) {
   }
 
   try {
-    await db
-      .insert(appRatings)
-      .values({
-        userId: user.id,
-        appId,
-        rating,
-      })
-      .onConflictDoUpdate({
-        target: [appRatings.userId, appRatings.appId],
-        set: { rating },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(appRatings)
+        .values({
+          userId: user.id,
+          appId,
+          rating,
+        })
+        .onConflictDoUpdate({
+          target: [appRatings.userId, appRatings.appId],
+          set: { rating },
+        });
 
-    // Atomically recalculate and update app aggregate rating in a single statement
-    await db.execute(sql`
-      UPDATE apps SET
-        rating = COALESCE((SELECT ROUND(AVG(rating)::numeric, 2) FROM app_ratings WHERE app_id = ${appId}), 0),
-        rating_count = COALESCE((SELECT COUNT(*)::int FROM app_ratings WHERE app_id = ${appId}), 0)
-      WHERE id = ${appId}
-    `)
+      await tx.execute(sql`
+        UPDATE apps SET
+          rating = COALESCE((SELECT ROUND(AVG(rating)::numeric, 2) FROM app_ratings WHERE app_id = ${appId}), 0),
+          rating_count = COALESCE((SELECT COUNT(*)::int FROM app_ratings WHERE app_id = ${appId}), 0)
+        WHERE id = ${appId}
+      `);
+    });
   } catch {
     return { error: "Failed to rate app" };
   }
@@ -179,25 +180,26 @@ export async function ratePrompt(promptId: string, isPositive: boolean) {
   }
 
   try {
-    await db
-      .insert(promptRatings)
-      .values({
-        userId: user.id,
-        promptId,
-        isPositive,
-      })
-      .onConflictDoUpdate({
-        target: [promptRatings.userId, promptRatings.promptId],
-        set: { isPositive },
-      });
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(promptRatings)
+        .values({
+          userId: user.id,
+          promptId,
+          isPositive,
+        })
+        .onConflictDoUpdate({
+          target: [promptRatings.userId, promptRatings.promptId],
+          set: { isPositive },
+        });
 
-    // Atomically recalculate denormalized vote counts
-    await db.execute(sql`
-      UPDATE prompts SET
-        positive_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = true), 0),
-        negative_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = false), 0)
-      WHERE id = ${promptId}
-    `);
+      await tx.execute(sql`
+        UPDATE prompts SET
+          positive_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = true), 0),
+          negative_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = false), 0)
+        WHERE id = ${promptId}
+      `);
+    });
   } catch {
     return { error: "Failed to rate prompt" };
   }

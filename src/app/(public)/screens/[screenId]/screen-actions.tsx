@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Bookmark, Copy, Check, Share2, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import { Bookmark, Copy, Check, Share2, ChevronLeft, ChevronRight } from "lucide-react";
 import { saveScreen, unsaveScreen } from "@/app/actions/screens";
 
 interface SaveButtonProps {
