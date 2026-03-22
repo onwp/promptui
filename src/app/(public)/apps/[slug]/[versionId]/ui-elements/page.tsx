@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: UIElementsPageProps): Promise
     .where(eq(apps.slug, slug))
     .limit(1)
 
-  const appName = app[0]?.name || slug.split('-').slice(0, -2).join(' ')
+  const appName = app[0]?.name || 'App'
 
   return {
     title: `${appName} — UI Elements`,

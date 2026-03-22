@@ -6,6 +6,7 @@ import type { Screen } from '@/types'
 
 interface ScreenCardProps {
   screen: Screen
+  appName?: string
   onClick?: () => void
   onSave?: () => void
   isSaved?: boolean
@@ -13,7 +14,7 @@ interface ScreenCardProps {
   platform?: 'ios' | 'web'
 }
 
-export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadge, platform = 'ios' }: ScreenCardProps) {
+export function ScreenCard({ screen, appName, onClick, onSave, isSaved, showHighlightBadge, platform = 'ios' }: ScreenCardProps) {
   const isWeb = platform === 'web'
   const borderRadius = isWeb ? 'rounded-lg' : 'rounded-[28px]'
 
@@ -32,7 +33,7 @@ export function ScreenCard({ screen, onClick, onSave, isSaved, showHighlightBadg
           {screen.imageUrl ? (
             <Image
               src={screen.imageUrl}
-              alt="Screen screenshot"
+              alt={appName ? `${appName} screen` : 'App screen'}
               fill
               className={`${borderRadius} size-full bg-secondary object-cover object-top`}
               sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"

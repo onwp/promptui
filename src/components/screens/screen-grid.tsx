@@ -7,6 +7,7 @@ import type { Screen, Platform } from '@/types'
 
 interface ScreenGridProps {
   screens: Screen[]
+  appName?: string
   isLoading?: boolean
   onScreenClick?: (screenId: string) => void
   onSaveScreen?: (screenId: string) => void
@@ -17,6 +18,7 @@ interface ScreenGridProps {
 
 export function ScreenGrid({
   screens,
+  appName,
   isLoading,
   onScreenClick,
   onSaveScreen,
@@ -56,6 +58,7 @@ export function ScreenGrid({
         <ScreenCard
           key={screen.id}
           screen={screen}
+          appName={appName || screen.app?.name}
           onClick={() => onScreenClick?.(screen.id)}
           onSave={() => onSaveScreen?.(screen.id)}
           isSaved={savedSet.has(screen.id)}

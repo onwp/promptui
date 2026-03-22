@@ -29,7 +29,7 @@ export function CollectionCard({ collection }: CollectionCardProps) {
 
   return (
     <div
-      className="group flex flex-col gap-3"
+      className="flex flex-col gap-3"
     >
       {/* Preview Grid - 2x2 layout with first image larger */}
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-secondary">
@@ -70,13 +70,11 @@ export function CollectionCard({ collection }: CollectionCardProps) {
           </div>
         )}
 
-        {/* Hover overlay */}
-        <div className="absolute inset-0 rounded-xl bg-black/10 opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
       </div>
 
       {/* Collection Info */}
       <div className="flex flex-col gap-1.5">
-        <h3 className="text-compact-bold text-foreground line-clamp-1 group-hover:text-muted-foreground transition-colors">
+        <h3 className="text-compact-bold text-foreground line-clamp-1">
           {collection.name}
         </h3>
         <div className="flex items-center gap-2">
