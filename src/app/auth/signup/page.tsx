@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { signUp, signIn } from "@/lib/auth/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function SignupPage() {
+  return (
+    <Suspense>
+      <SignupForm />
+    </Suspense>
+  );
+}
+
+function SignupForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,6 +23,10 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const defaultRedirect = "/discover/apps/ios/latest";
+  const rawCallback = searchParams.get("callbackUrl") || defaultRedirect;
+  const callbackUrl = rawCallback.startsWith("/") && !rawCallback.startsWith("//") ? rawCallback : defaultRedirect;
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +52,7 @@ export default function SignupPage() {
     }
 
     router.refresh();
-    router.push("/discover/apps/ios/latest");
+    router.push(callbackUrl);
   };
 
   const handleGoogleLogin = async () => {
@@ -49,7 +61,7 @@ export default function SignupPage() {
     try {
       const result = await signIn.social({
         provider: "google",
-        callbackURL: "/discover/apps/ios/latest",
+        callbackURL: callbackUrl,
       });
       if (result.error) {
         setError(result.error.message || "Failed to sign in with Google");
@@ -67,7 +79,7 @@ export default function SignupPage() {
     try {
       const result = await signIn.social({
         provider: "github",
-        callbackURL: "/discover/apps/ios/latest",
+        callbackURL: callbackUrl,
       });
       if (result.error) {
         setError(result.error.message || "Failed to sign in with GitHub");
@@ -131,6 +143,7 @@ export default function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={8}
+              maxLength={128}
               required
             />
           </div>
@@ -142,6 +155,7 @@ export default function SignupPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               minLength={8}
+              maxLength={128}
               required
             />
           </div>

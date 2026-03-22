@@ -123,6 +123,7 @@ function LoginForm() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              maxLength={128}
               required
             />
           </div>

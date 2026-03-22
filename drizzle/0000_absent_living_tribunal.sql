@@ -227,6 +227,5 @@ CREATE INDEX "ui_elements_screen_id_idx" ON "ui_elements" USING btree ("screen_i
 CREATE INDEX "app_ratings_app_id_idx" ON "app_ratings" USING btree ("app_id");--> statement-breakpoint
 CREATE INDEX "collections_user_id_idx" ON "collections" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "prompt_ratings_prompt_id_idx" ON "prompt_ratings" USING btree ("prompt_id");--> statement-breakpoint
-CREATE INDEX "prompt_ratings_user_id_idx" ON "prompt_ratings" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "saved_screens_user_id_idx" ON "saved_screens" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "user_profiles_ls_customer_id_idx" ON "user_profiles" USING btree ("lemonsqueezy_customer_id");

@@ -125,7 +125,6 @@ export const promptRatings = pgTable(
   (table) => ({
     userPromptUnique: unique("prompt_ratings_user_prompt_unique").on(table.userId, table.promptId),
     promptIdIdx: index("prompt_ratings_prompt_id_idx").on(table.promptId),
-    userIdIdx: index("prompt_ratings_user_id_idx").on(table.userId),
   })
 );
 
