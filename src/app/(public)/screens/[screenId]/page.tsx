@@ -7,8 +7,8 @@ import { X, MoreHorizontal } from 'lucide-react'
 import { db } from '@/db'
 import { screens, apps, screenPatterns, screenElements, savedScreens } from '@/db/schema'
 import { getUser } from '@/lib/auth/server'
+import { validatePlatform } from '@/lib/utils'
 import { SaveButton, CopyButton, ShareButton, NavigationArrows } from './screen-actions'
-import type { Platform } from '@/types'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -72,7 +72,7 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
   }
 
   const { screen, app } = screenResult[0]
-  const platform = app.platform as Platform
+  const platform = validatePlatform(app.platform)
 
   // Fetch patterns for this screen
   const patterns = await db

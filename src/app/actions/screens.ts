@@ -190,6 +190,14 @@ export async function ratePrompt(promptId: string, isPositive: boolean) {
         target: [promptRatings.userId, promptRatings.promptId],
         set: { isPositive },
       });
+
+    // Atomically recalculate denormalized vote counts
+    await db.execute(sql`
+      UPDATE prompts SET
+        positive_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = true), 0),
+        negative_votes = COALESCE((SELECT COUNT(*)::int FROM prompt_ratings WHERE prompt_id = ${promptId} AND is_positive = false), 0)
+      WHERE id = ${promptId}
+    `);
   } catch {
     return { error: "Failed to rate prompt" };
   }

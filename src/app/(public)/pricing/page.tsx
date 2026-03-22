@@ -1,5 +1,7 @@
 import { Metadata } from 'next'
+import Link from 'next/link'
 import { Header } from '@/components/layout'
+import { GetProLink } from '@/components/pricing'
 import { getHeaderUser } from '@/lib/auth/server'
 import { Check } from 'lucide-react'
 
@@ -55,9 +57,9 @@ export default async function PricingPage() {
                 </li>
               ))}
             </ul>
-            <button className="w-full py-2 px-4 rounded-lg border text-sm font-medium hover:bg-secondary transition-colors">
+            <Link href="/auth/signup" className="block w-full py-2 px-4 rounded-lg border text-sm font-medium hover:bg-secondary transition-colors text-center">
               Get Started
-            </button>
+            </Link>
           </div>
 
           {/* Pro Tier */}
@@ -79,9 +81,9 @@ export default async function PricingPage() {
                 </li>
               ))}
             </ul>
-            <button className="w-full py-2 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-accent-hover transition-colors">
+            <GetProLink className="block w-full py-2 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-accent-hover transition-colors text-center">
               Get Pro
-            </button>
+            </GetProLink>
           </div>
         </div>
       </div>

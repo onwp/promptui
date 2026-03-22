@@ -16,7 +16,7 @@ interface PricingModalProps {
   onOpenChange: (open: boolean) => void
 }
 
-type BillingInterval = 'yearly' | 'quarterly'
+// Only yearly billing is supported currently (single LemonSqueezy variant)
 
 const proFeatures = [
   { icon: Unlock, label: 'Browse all apps & sites' },
@@ -34,23 +34,14 @@ const maxFeatures = [
   { icon: Download, label: 'Unlimited downloads' },
 ]
 
-const pricing = {
-  yearly: {
-    pro: { price: 10, period: 'per month', billing: 'billed yearly' },
-    max: { price: 20, period: 'per month', billing: 'billed yearly' },
-  },
-  quarterly: {
-    pro: { price: 15, period: 'per month', billing: 'billed quarterly' },
-    max: { price: 30, period: 'per month', billing: 'billed quarterly' },
-  },
+const currentPricing = {
+  pro: { price: 10, period: 'per month', billing: 'billed yearly' },
+  max: { price: 20, period: 'per month', billing: 'billed yearly' },
 }
 
 export function PricingModal({ open, onOpenChange }: PricingModalProps) {
-  const [billingInterval, setBillingInterval] = useState<BillingInterval>('yearly')
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-
-  const currentPricing = pricing[billingInterval]
 
   const handleUpgrade = async () => {
     setIsLoading(true)
@@ -104,35 +95,11 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
               </p>
             </div>
 
-            {/* Billing Toggle */}
+            {/* Billing info */}
             <div className="flex flex-col items-center gap-4">
-              <div className="flex items-center gap-1 p-1 rounded-full bg-secondary">
-                <button
-                  onClick={() => setBillingInterval('yearly')}
-                  className={cn(
-                    'px-4 py-2 rounded-full text-sm font-semibold transition-all',
-                    billingInterval === 'yearly'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  Yearly
-                </button>
-                <button
-                  onClick={() => setBillingInterval('quarterly')}
-                  className={cn(
-                    'px-4 py-2 rounded-full text-sm font-semibold transition-all',
-                    billingInterval === 'quarterly'
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  Quarterly
-                </button>
-              </div>
-              {billingInterval === 'yearly' && (
+              {(
                 <p className="text-muted-foreground text-sm">
-                  <strong className="text-blue-500 font-semibold">Save 33%</strong> on a yearly subscription
+                  Billed yearly — cancel anytime
                 </p>
               )}
             </div>
