@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { eq } from "drizzle-orm";
+import { Redis } from "@upstash/redis";
 import { db } from "@/db";
 import { userProfiles, user } from "@/db/schema";
 import { logger } from "@/lib/logger";
@@ -8,11 +9,55 @@ import { env } from "@/lib/env";
 import { sendEmail, SubscriptionConfirmedEmail } from "@/lib/email";
 import type { SubscriptionTier } from "@/types/database";
 
-// In-memory dedup set for webhook replay protection (capped to prevent memory leak).
-// For multi-instance production, replace with a DB table or Redis key.
-const MAX_DEDUP_ENTRIES = 5_000
-const globalForWebhooks = globalThis as unknown as { processedWebhookIds?: Set<string> }
-const processedWebhookIds = globalForWebhooks.processedWebhookIds ??= new Set<string>()
+// Webhook dedup: Redis when available (production), in-memory fallback (local dev)
+const DEDUP_TTL_SECONDS = 60 * 60 * 24; // 24h
+let redis: Redis | null = null;
+function getRedis(): Redis | null {
+  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
+    if (process.env.NODE_ENV === "production") {
+      logger.warn("Redis not configured in production — webhook dedup is unreliable");
+    }
+    return null;
+  }
+  if (!redis) {
+    redis = new Redis({
+      url: process.env.UPSTASH_REDIS_REST_URL,
+      token: process.env.UPSTASH_REDIS_REST_TOKEN,
+    });
+  }
+  return redis;
+}
+
+async function isDuplicate(webhookId: string): Promise<boolean> {
+  const r = getRedis();
+  if (r) {
+    // Check-only: GET returns null if key doesn't exist. Marking happens in markProcessed().
+    const exists = await r.get(`webhook:${webhookId}`);
+    return exists !== null;
+  }
+  // In-memory fallback: check-and-mark atomically (single-threaded, no await gap)
+  if (localDedup.has(webhookId)) return true;
+  // Reserve the slot immediately to prevent concurrent requests from passing
+  if (localDedup.size >= 5_000) {
+    const oldest = localDedup.values().next().value;
+    if (oldest) localDedup.delete(oldest);
+  }
+  localDedup.add(webhookId);
+  return false;
+}
+
+async function markProcessed(webhookId: string): Promise<void> {
+  const r = getRedis();
+  if (r) {
+    // Mark AFTER successful processing so retries work if handler crashes mid-way
+    await r.set(`webhook:${webhookId}`, "1", { ex: DEDUP_TTL_SECONDS });
+    return;
+  }
+  // In-memory: already marked in isDuplicate
+}
+
+const globalForWebhooks = globalThis as unknown as { processedWebhookIds?: Set<string> };
+const localDedup = globalForWebhooks.processedWebhookIds ??= new Set<string>();
 
 function verifySignature(payload: string, signature: string): boolean {
   if (!env.LEMONSQUEEZY_WEBHOOK_SECRET) {
@@ -43,13 +88,33 @@ export async function POST(request: NextRequest) {
     const webhookId = event.meta?.webhook_id;
 
     // Guard against duplicate webhook delivery (LemonSqueezy retries on timeout)
-    if (webhookId && processedWebhookIds.has(webhookId)) {
+    if (webhookId && await isDuplicate(webhookId)) {
       logger.info("Duplicate webhook skipped", { webhookId, eventName });
       return NextResponse.json({ received: true });
     }
 
     const customData = event.meta?.custom_data || {};
-    const userId = customData.user_id;
+    let userId = customData.user_id;
+    const customerEmail = event.data?.attributes?.user_email;
+
+    // Validate user_id from custom_data against the LemonSqueezy customer email
+    // to prevent subscription hijacking via tampered custom_data
+    if (userId && customerEmail) {
+      const matchingUser = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.email, customerEmail))
+        .limit(1);
+      if (!matchingUser[0] || matchingUser[0].id !== userId) {
+        logger.error("Webhook user_id does not match customer email", {
+          userId,
+          customerEmail,
+          matchedUserId: matchingUser[0]?.id,
+        });
+        // Fall back to email-based lookup instead of trusting the spoofed user_id
+        userId = matchingUser[0]?.id || null;
+      }
+    }
 
     switch (eventName) {
       case "subscription_created":
@@ -69,8 +134,9 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        // Map LS status to subscription tier — keep access for active, trial, and grace period
-        const tier: SubscriptionTier = (status === "active" || status === "on_trial" || status === "past_due")
+        // Map LS status to subscription tier — keep access for active and trial only.
+        // past_due means payment failed — downgrade immediately (checkIsPro grace period covers webhook delay)
+        const tier: SubscriptionTier = (status === "active" || status === "on_trial")
           ? "pro"
           : "free";
         const subscriptionEndsAt = endsAt
@@ -222,13 +288,9 @@ export async function POST(request: NextRequest) {
         logger.warn("Unhandled webhook event", { eventName });
     }
 
-    // Mark as processed to prevent replay (evict oldest when cap reached)
+    // Mark as processed to prevent replay
     if (webhookId) {
-      if (processedWebhookIds.size >= MAX_DEDUP_ENTRIES) {
-        const oldest = processedWebhookIds.values().next().value
-        if (oldest) processedWebhookIds.delete(oldest)
-      }
-      processedWebhookIds.add(webhookId)
+      await markProcessed(webhookId);
     }
 
     return NextResponse.json({ received: true });

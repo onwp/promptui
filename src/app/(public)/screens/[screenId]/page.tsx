@@ -74,35 +74,26 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
   const { screen, app } = screenResult[0]
   const platform = validatePlatform(app.platform)
 
-  // Fetch patterns for this screen
-  const patterns = await db
-    .select({ pattern: screenPatterns.pattern })
-    .from(screenPatterns)
-    .where(eq(screenPatterns.screenId, screenId))
+  // Fetch patterns, elements, user session, and saved status in parallel
+  const [patterns, elements, user] = await Promise.all([
+    db.select({ pattern: screenPatterns.pattern }).from(screenPatterns).where(eq(screenPatterns.screenId, screenId)),
+    db.select({ element: screenElements.element }).from(screenElements).where(eq(screenElements.screenId, screenId)),
+    getUser(),
+  ])
 
-  // Fetch elements for this screen
-  const elements = await db
-    .select({ element: screenElements.element })
-    .from(screenElements)
-    .where(eq(screenElements.screenId, screenId))
-
-  // Get all tags (patterns + elements combined)
   const allTags = [
     ...patterns.map(p => p.pattern),
     ...elements.map(e => e.element),
   ]
 
-  // Check if user has saved this screen
-  const user = await getUser()
-  let isSaved = false
-  if (user) {
-    const saved = await db
-      .select({ id: savedScreens.id })
-      .from(savedScreens)
-      .where(and(eq(savedScreens.userId, user.id), eq(savedScreens.screenId, screenId)))
-      .limit(1)
-    isSaved = saved.length > 0
-  }
+  const isSaved = user
+    ? await db
+        .select({ id: savedScreens.id })
+        .from(savedScreens)
+        .where(and(eq(savedScreens.userId, user.id), eq(savedScreens.screenId, screenId)))
+        .limit(1)
+        .then(rows => rows.length > 0)
+    : false
 
   // Fetch prev/next screens from the same app for navigation
   // Use (uploadDate, id) compound ordering to handle ties deterministically
@@ -238,7 +229,7 @@ export default async function ScreenDetailPage({ params }: ScreenDetailPageProps
           <div className="flex items-center gap-2 shrink-0 ml-4">
             <SaveButton screenId={screenId} isSaved={isSaved} />
             <CopyButton imageUrl={screen.imageUrl} />
-            <button className="flex items-center justify-center size-10 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
+            <button aria-label="More options" className="flex items-center justify-center size-10 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors">
               <MoreHorizontal className="size-5" />
             </button>
           </div>

@@ -31,6 +31,9 @@ const envSchema = z.object({
 }).refine(
   (data) => !data.POSTMARK_API_TOKEN || data.EMAIL_FROM,
   { message: 'EMAIL_FROM is required when POSTMARK_API_TOKEN is set', path: ['EMAIL_FROM'] }
+).refine(
+  (data) => !data.LEMONSQUEEZY_API_KEY || data.LEMONSQUEEZY_WEBHOOK_SECRET,
+  { message: 'LEMONSQUEEZY_WEBHOOK_SECRET is required when LEMONSQUEEZY_API_KEY is set', path: ['LEMONSQUEEZY_WEBHOOK_SECRET'] }
 )
 
 // Validate on import

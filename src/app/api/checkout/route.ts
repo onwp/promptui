@@ -1,9 +1,20 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getUser } from "@/lib/auth/server";
 import { createCheckout } from "@/lib/lemonsqueezy/client";
 import { rateLimit } from "@/lib/rate-limit";
+import { env } from "@/lib/env";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  // CSRF protection: verify the request originates from our own domain
+  const origin = request.headers.get("origin");
+  const expectedOrigin = env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  if (origin && !expectedOrigin.startsWith(origin)) {
+    return NextResponse.json(
+      { error: "Invalid request origin" },
+      { status: 403 }
+    );
+  }
+
   const user = await getUser();
 
   if (!user) {

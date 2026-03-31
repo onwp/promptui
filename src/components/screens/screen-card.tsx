@@ -7,14 +7,13 @@ import type { Screen } from '@/types'
 interface ScreenCardProps {
   screen: Screen
   appName?: string
-  onClick?: () => void
   onSave?: () => void
   isSaved?: boolean
   showHighlightBadge?: boolean
   platform?: 'ios' | 'web'
 }
 
-export function ScreenCard({ screen, appName, onClick, onSave, isSaved, showHighlightBadge, platform = 'ios' }: ScreenCardProps) {
+export function ScreenCard({ screen, appName, onSave, isSaved, showHighlightBadge, platform = 'ios' }: ScreenCardProps) {
   const isWeb = platform === 'web'
   const borderRadius = isWeb ? 'rounded-lg' : 'rounded-[28px]'
 
@@ -22,7 +21,6 @@ export function ScreenCard({ screen, appName, onClick, onSave, isSaved, showHigh
     <div className="flex flex-col gap-y-4">
       <div
         className={`group relative ${borderRadius} overflow-hidden`}
-        onClick={onClick}
       >
         {/* Screen Image - aspect 10/14 container */}
         <Link
@@ -60,6 +58,7 @@ export function ScreenCard({ screen, appName, onClick, onSave, isSaved, showHigh
         {/* Selection Circle - Shows on hover (top left) */}
         <button
           type="button"
+          aria-label={isSaved ? 'Unsave screen' : 'Save screen'}
           aria-pressed={isSaved}
           data-state={isSaved ? 'on' : 'off'}
           onClick={(e) => {
@@ -80,7 +79,7 @@ export function ScreenCard({ screen, appName, onClick, onSave, isSaved, showHigh
 
         {/* More Button - Shows on hover (top right) */}
         <div className="absolute right-4 top-5 hidden md:flex group-focus-within:opacity-100 group-hover:opacity-100 opacity-0 transition-opacity ease-out">
-          <button className="size-6 focus-visible:ring-4 focus-visible:ring-blue-500/50">
+          <button aria-label="More options" className="size-6 focus-visible:ring-4 focus-visible:ring-blue-500/50">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" className="size-full text-white drop-shadow-sm">
               <rect x="3" y="8.5" width="3" height="3" fill="currentColor" />
               <path d="M8.5 8.5H11.5V11.5H8.5V8.5Z" fill="currentColor" />

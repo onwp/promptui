@@ -14,6 +14,7 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://promptui.com'),
   title: {
     default: 'PromptUI - AI Prompts for Mobile UI Recreation',
     template: '%s | PromptUI',
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
     description:
       'Browse mobile app UI designs and get AI-generated prompts to recreate them.',
     type: 'website',
+    siteName: 'PromptUI',
   },
 }
 

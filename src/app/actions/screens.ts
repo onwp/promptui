@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, and, count, sql } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { savedScreens, userProfiles, appRatings, promptRatings } from "@/db/schema";
 import { getUser } from "@/lib/auth/server";
@@ -11,6 +11,7 @@ import {
   ratePromptSchema,
 } from "@/lib/validations/screens";
 import { rateLimit } from "@/lib/rate-limit";
+import { checkIsPro } from "@/lib/subscription";
 import { FREE_SAVES_LIMIT } from "@/lib/constants";
 
 export async function saveScreen(screenId: string) {
@@ -30,38 +31,34 @@ export async function saveScreen(screenId: string) {
     return { error: "Too many requests. Please try again later." };
   }
 
-  // Check if already saved
-  const existing = await db
-    .select()
-    .from(savedScreens)
-    .where(
-      and(
-        eq(savedScreens.userId, user.id),
-        eq(savedScreens.screenId, screenId)
-      )
-    )
-    .limit(1);
-
-  if (existing.length > 0) {
-    return { error: "Screen already saved" };
-  }
-
   // Check save limit for free users using atomic INSERT...SELECT to prevent TOCTOU races
+  // Pro users use onConflictDoNothing to handle concurrent duplicate saves gracefully
   const profile = await db
-    .select({ subscriptionTier: userProfiles.subscriptionTier })
+    .select({ subscriptionTier: userProfiles.subscriptionTier, subscriptionEndsAt: userProfiles.subscriptionEndsAt })
     .from(userProfiles)
     .where(eq(userProfiles.id, user.id))
     .limit(1);
 
-  const isFreeUser = !profile[0] || profile[0].subscriptionTier === "free";
+  const isFreeUser = !checkIsPro(profile[0]);
 
   try {
     if (isFreeUser) {
       // Atomic: only insert if count is below limit (prevents concurrent requests exceeding quota)
+      // Check if already saved first to give accurate error messages
+      const existing = await db
+        .select({ id: savedScreens.id })
+        .from(savedScreens)
+        .where(and(eq(savedScreens.userId, user.id), eq(savedScreens.screenId, screenId)))
+        .limit(1);
+      if (existing.length > 0) {
+        return { error: "Screen already saved" };
+      }
+
       const result = await db.execute(sql`
         INSERT INTO saved_screens (id, user_id, screen_id, saved_at)
         SELECT gen_random_uuid(), ${user.id}, ${screenId}, NOW()
         WHERE (SELECT COUNT(*) FROM saved_screens WHERE user_id = ${user.id}) < ${FREE_SAVES_LIMIT}
+        ON CONFLICT (user_id, screen_id) DO NOTHING
       `);
       if (result.rowCount === 0) {
         return {
@@ -69,10 +66,13 @@ export async function saveScreen(screenId: string) {
         };
       }
     } else {
-      await db.insert(savedScreens).values({
+      const result = await db.insert(savedScreens).values({
         userId: user.id,
         screenId,
-      });
+      }).onConflictDoNothing();
+      if (result.rowCount === 0) {
+        return { error: "Screen already saved" };
+      }
     }
   } catch {
     return { error: "Failed to save screen" };
@@ -158,7 +158,8 @@ export async function rateApp(appId: string, rating: number) {
     return { error: "Failed to rate app" };
   }
 
-  revalidatePath("/apps");
+  revalidatePath("/discover", "layout");
+  revalidatePath("/apps", "layout");
   return { success: true };
 }
 

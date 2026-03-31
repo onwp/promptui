@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, and, count } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { collections, collectionScreens } from "@/db/schema";
+import { collections } from "@/db/schema";
 import { getUser } from "@/lib/auth/server";
 import {
   createCollectionSchema,
@@ -30,29 +30,22 @@ export async function createCollection(name: string, description?: string) {
     return { error: "Too many requests. Please try again later." };
   }
 
-  // Enforce per-user collection limit
+  // Atomic: only insert if count is below limit (prevents concurrent requests exceeding quota)
   const MAX_COLLECTIONS_PER_USER = 100;
-  const collectionCount = await db
-    .select({ count: count() })
-    .from(collections)
-    .where(eq(collections.userId, user.id));
-
-  if (Number(collectionCount[0]?.count ?? 0) >= MAX_COLLECTIONS_PER_USER) {
-    return { error: "You've reached the maximum number of collections (100)" };
-  }
-
   try {
-    const result = await db
-      .insert(collections)
-      .values({
-        userId: user.id,
-        name: validation.data.name,
-        description: validation.data.description || null,
-      })
-      .returning();
+    const result = await db.execute<{ id: string; name: string; description: string | null }>(sql`
+      INSERT INTO collections (id, user_id, name, description, created_at)
+      SELECT gen_random_uuid(), ${user.id}, ${validation.data.name}, ${validation.data.description || null}, NOW()
+      WHERE (SELECT COUNT(*) FROM collections WHERE user_id = ${user.id}) < ${MAX_COLLECTIONS_PER_USER}
+      RETURNING id, name, description
+    `);
+
+    if (result.rowCount === 0) {
+      return { error: "You've reached the maximum number of collections (100)" };
+    }
 
     revalidatePath("/saved");
-    return { data: result[0] };
+    return { data: result.rows[0] };
   } catch {
     return { error: "Failed to create collection" };
   }
@@ -92,12 +85,15 @@ export async function updateCollection(
   }
 
   try {
-    await db
+    const result = await db
       .update(collections)
       .set(setData)
       .where(
         and(eq(collections.id, collectionId), eq(collections.userId, user.id))
       );
+    if (result.rowCount === 0) {
+      return { error: "Collection not found or access denied" };
+    }
   } catch {
     return { error: "Failed to update collection" };
   }
@@ -128,11 +124,14 @@ export async function deleteCollection(collectionId: string) {
   }
 
   try {
-    await db
+    const result = await db
       .delete(collections)
       .where(
         and(eq(collections.id, collectionId), eq(collections.userId, user.id))
       );
+    if (result.rowCount === 0) {
+      return { error: "Collection not found or access denied" };
+    }
   } catch {
     return { error: "Failed to delete collection" };
   }
@@ -158,35 +157,29 @@ export async function addToCollection(collectionId: string, screenId: string) {
     return { error: "Too many requests. Please try again later." };
   }
 
-  // Verify user owns collection
-  const collection = await db
-    .select()
-    .from(collections)
-    .where(
-      and(eq(collections.id, collectionId), eq(collections.userId, user.id))
-    )
-    .limit(1);
-
-  if (collection.length === 0) {
-    return { error: "Collection not found" };
-  }
-
-  // Enforce per-collection screen limit to prevent unbounded growth
+  // Atomic: verify ownership, check count limit, and insert in a single query
   const MAX_SCREENS_PER_COLLECTION = 500;
-  const screenCount = await db
-    .select({ count: count() })
-    .from(collectionScreens)
-    .where(eq(collectionScreens.collectionId, collectionId));
-
-  if (Number(screenCount[0]?.count ?? 0) >= MAX_SCREENS_PER_COLLECTION) {
-    return { error: "Collection is full (max 500 screens)" };
-  }
-
   try {
-    await db.insert(collectionScreens).values({
-      collectionId,
-      screenId,
-    });
+    const result = await db.execute(sql`
+      INSERT INTO collection_screens (collection_id, screen_id, added_at)
+      SELECT ${collectionId}, ${screenId}, NOW()
+      WHERE EXISTS (SELECT 1 FROM collections WHERE id = ${collectionId} AND user_id = ${user.id})
+        AND (SELECT COUNT(*) FROM collection_screens WHERE collection_id = ${collectionId}) < ${MAX_SCREENS_PER_COLLECTION}
+      ON CONFLICT (collection_id, screen_id) DO NOTHING
+    `);
+
+    if (result.rowCount === 0) {
+      // Distinguish between "not found" and "full/duplicate"
+      const owns = await db
+        .select({ id: collections.id })
+        .from(collections)
+        .where(and(eq(collections.id, collectionId), eq(collections.userId, user.id)))
+        .limit(1);
+      if (owns.length === 0) {
+        return { error: "Collection not found" };
+      }
+      return { error: "Collection is full (max 500 screens) or screen already added" };
+    }
   } catch {
     return { error: "Failed to add to collection" };
   }
@@ -218,28 +211,26 @@ export async function removeFromCollection(
     return { error: "Too many requests. Please try again later." };
   }
 
-  // Verify user owns collection before allowing removal
-  const collection = await db
-    .select()
-    .from(collections)
-    .where(
-      and(eq(collections.id, collectionId), eq(collections.userId, user.id))
-    )
-    .limit(1);
-
-  if (collection.length === 0) {
-    return { error: "Collection not found or you do not have permission" };
-  }
-
+  // Atomic: verify ownership and delete in a single query
   try {
-    await db
-      .delete(collectionScreens)
-      .where(
-        and(
-          eq(collectionScreens.collectionId, collectionId),
-          eq(collectionScreens.screenId, screenId)
-        )
-      );
+    const result = await db.execute(sql`
+      DELETE FROM collection_screens
+      WHERE collection_id = ${collectionId}
+        AND screen_id = ${screenId}
+        AND EXISTS (SELECT 1 FROM collections WHERE id = ${collectionId} AND user_id = ${user.id})
+    `);
+
+    if (result.rowCount === 0) {
+      const owns = await db
+        .select({ id: collections.id })
+        .from(collections)
+        .where(and(eq(collections.id, collectionId), eq(collections.userId, user.id)))
+        .limit(1);
+      if (owns.length === 0) {
+        return { error: "Collection not found or you do not have permission" };
+      }
+      // Screen wasn't in collection — still success (idempotent)
+    }
   } catch {
     return { error: "Failed to remove from collection" };
   }

@@ -5,6 +5,7 @@ import { prompts, userProfiles } from "@/db/schema";
 import { getUser } from "@/lib/auth/server";
 import { saveScreenSchema } from "@/lib/validations/screens";
 import { rateLimit } from "@/lib/rate-limit";
+import { checkIsPro } from "@/lib/subscription";
 
 export async function GET(
   request: NextRequest,
@@ -44,13 +45,7 @@ export async function GET(
     .where(eq(userProfiles.id, user.id))
     .limit(1);
 
-  const tier = profile[0]?.subscriptionTier
-  const isPro =
-    (tier === "pro" || tier === "max") &&
-    (!profile[0]?.subscriptionEndsAt ||
-      new Date(profile[0].subscriptionEndsAt) > new Date());
-
-  if (!isPro) {
+  if (!checkIsPro(profile[0])) {
     return NextResponse.json(
       {
         error: {
@@ -66,7 +61,8 @@ export async function GET(
     const screenPrompts = await db
       .select()
       .from(prompts)
-      .where(eq(prompts.screenId, screenId));
+      .where(eq(prompts.screenId, screenId))
+      .limit(50);
 
     return NextResponse.json({ data: screenPrompts });
   } catch {

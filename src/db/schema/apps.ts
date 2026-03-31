@@ -9,7 +9,9 @@ import {
   timestamp,
   primaryKey,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm";
 
 // Platform enum type
@@ -34,6 +36,8 @@ export const apps = pgTable(
   },
   (table) => ({
     platformIdx: index("apps_platform_idx").on(table.platform),
+    platformRatingIdx: index("apps_platform_rating_idx").on(table.platform, table.ratingCount),
+    platformCreatedIdx: index("apps_platform_created_idx").on(table.platform, table.createdAt),
   })
 );
 
@@ -66,6 +70,9 @@ export const appVersions = pgTable(
   },
   (table) => ({
     appIdIdx: index("app_versions_app_id_idx").on(table.appId),
+    latestUniqueIdx: uniqueIndex("app_versions_latest_unique")
+      .on(table.appId)
+      .where(sql`is_latest = true`),
   })
 );
 
@@ -156,6 +163,7 @@ export const flowScreens = pgTable(
   },
   (table) => ({
     pk: primaryKey({ columns: [table.flowId, table.screenId] }),
+    flowIdOrderIdx: index("flow_screens_flow_id_order_idx").on(table.flowId, table.orderIndex),
   })
 );
 

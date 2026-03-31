@@ -59,10 +59,14 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
 
   const searchPlaceholder = platform === 'web' ? 'Search on Web...' : 'Search on iOS...'
 
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
       router.push(`/search/apps/${platform}?q=${encodeURIComponent(searchQuery.trim())}`)
+      setSearchQuery('')
+      setShowMobileSearch(false)
     }
   }
 
@@ -155,21 +159,23 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
         {/* Right: Actions */}
         <div className="flex items-center gap-1">
           {/* Mobile Search */}
-          <Button variant="ghost" size="icon" className="sm:hidden h-8 w-8">
+          <Button variant="ghost" size="icon" className="sm:hidden h-8 w-8" onClick={() => setShowMobileSearch(!showMobileSearch)} aria-label="Toggle search" aria-expanded={showMobileSearch}>
             <Search className="h-4 w-4" />
           </Button>
 
           {/* Saved */}
-          <Link href="/saved/mobile/screens">
+          <Link href="/saved/mobile/screens" aria-label="Saved screens">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Bookmark className="h-4 w-4" />
             </Button>
           </Link>
 
           {/* Settings */}
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <Settings className="h-4 w-4" />
-          </Button>
+          <Link href="/account" aria-label="Account settings">
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Settings className="h-4 w-4" />
+            </Button>
+          </Link>
 
           {user ? (
             <>
@@ -256,6 +262,25 @@ export function Header({ user, platform = 'ios' }: HeaderProps) {
           )}
         </div>
       </div>
+
+      {/* Mobile Search Drawer */}
+      {showMobileSearch && (
+        <div className="sm:hidden border-t border-border/40 px-4 py-3">
+          <form onSubmit={handleSearch}>
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder={searchPlaceholder}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                autoFocus
+                className="w-full h-10 pl-11 pr-4 rounded-full bg-secondary/80 text-compact placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              />
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Pricing Modal */}
       <PricingModal open={pricingOpen} onOpenChange={setPricingOpen} />

@@ -8,6 +8,9 @@ import { ScreenGrid } from "@/components/screens";
 import { getHeaderUser, getUser } from "@/lib/auth/server";
 import type { Screen, Platform } from "@/types";
 
+// Note: (auth)/layout.tsx already redirects unauthenticated users to /auth/login.
+// The getUser() call here is still needed to get the user ID for the saved screens query.
+
 interface SavedScreensPageProps {
   params: Promise<{
     type: "mobile" | "web";
@@ -33,7 +36,6 @@ export default async function SavedScreensPage({
   }
   const headerUser = await getHeaderUser();
   const user = await getUser();
-
   if (!user) {
     redirect("/auth/login?callbackUrl=/saved/" + type + "/screens");
   }
@@ -46,7 +48,8 @@ export default async function SavedScreensPage({
   const saved = await db
     .select({ screenId: savedScreens.screenId })
     .from(savedScreens)
-    .where(eq(savedScreens.userId, user.id));
+    .where(eq(savedScreens.userId, user.id))
+    .limit(500);
 
   if (saved.length > 0) {
     const screenIds = saved.map((s) => s.screenId);
