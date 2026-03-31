@@ -3,6 +3,8 @@ import {
   text,
   timestamp,
   boolean,
+  index,
+  unique,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -29,7 +31,9 @@ export const session = pgTable("session", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-});
+}, (table) => ({
+  userIdIdx: index("session_user_id_idx").on(table.userId),
+}));
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
@@ -47,7 +51,9 @@ export const account = pgTable("account", {
   password: text("password"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => ({
+  providerAccountUnique: unique("account_provider_account_unique").on(table.providerId, table.accountId),
+}));
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),

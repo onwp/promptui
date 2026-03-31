@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { rateApp } from "@/app/actions/screens";
 
@@ -13,6 +13,26 @@ export function AppActionButtons({ appId, userRating = 0 }: AppActionsProps) {
   const [isPending, startTransition] = useTransition();
   const [currentRating, setCurrentRating] = useState(userRating);
   const [showRating, setShowRating] = useState(false);
+  const ratingRef = useRef<HTMLDivElement>(null);
+
+  // Close rating dropdown on outside click or Escape
+  useEffect(() => {
+    if (!showRating) return;
+    const handleClick = (e: MouseEvent) => {
+      if (ratingRef.current && !ratingRef.current.contains(e.target as Node)) {
+        setShowRating(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowRating(false);
+    };
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [showRating]);
 
   const handleRate = (rating: number) => {
     startTransition(async () => {
@@ -27,7 +47,7 @@ export function AppActionButtons({ appId, userRating = 0 }: AppActionsProps) {
   return (
     <div className="flex gap-x-2">
       {/* Rate Button */}
-      <div className="relative">
+      <div className="relative" ref={ratingRef}>
         <button
           className="btn-secondary"
           onClick={() => setShowRating(!showRating)}

@@ -63,7 +63,7 @@ export async function getCustomerPortalUrl(customerId: string) {
   }
 
   const response = await fetch(
-    `${LEMONSQUEEZY_API_URL}/customers/${customerId}`,
+    `${LEMONSQUEEZY_API_URL}/customers/${encodeURIComponent(customerId)}`,
     {
       headers: {
         'Authorization': `Bearer ${env.LEMONSQUEEZY_API_KEY}`,

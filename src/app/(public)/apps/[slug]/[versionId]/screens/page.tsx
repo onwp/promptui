@@ -1,15 +1,15 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { eq, and, inArray } from 'drizzle-orm'
+import { eq, and, inArray, desc } from 'drizzle-orm'
 import { db } from '@/db'
-import { apps, screens as screensTable, appCategories, appVersions, savedScreens } from '@/db/schema'
+import { screens as screensTable, appCategories, appVersions, savedScreens } from '@/db/schema'
 import { Header } from '@/components/layout'
 import { ScreenGrid } from '@/components/screens'
+import { AppDetailHeader } from '@/components/apps'
 import { getHeaderUser, getUser } from '@/lib/auth/server'
+import { getAppBySlug } from '@/lib/queries/apps'
 import { AppActionButtons } from './app-actions'
-import { RatingStars } from '@/components/shared'
 import type { Screen, Platform } from '@/types'
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -23,15 +23,8 @@ interface AppDetailPageProps {
 
 export async function generateMetadata({ params }: AppDetailPageProps): Promise<Metadata> {
   const { slug } = await params
-
-  // Fetch app from database
-  const app = await db
-    .select({ name: apps.name, tagline: apps.tagline })
-    .from(apps)
-    .where(eq(apps.slug, slug))
-    .limit(1)
-
-  const appName = app[0]?.name || 'App'
+  const app = await getAppBySlug(slug)
+  const appName = app?.name || 'App'
 
   return {
     title: appName,
@@ -43,25 +36,16 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
   const { slug, versionId } = await params
   const headerUser = await getHeaderUser()
 
-  // Fetch app from database
-  const appResult = await db
-    .select()
-    .from(apps)
-    .where(eq(apps.slug, slug))
-    .limit(1)
-
-  const app = appResult[0]
+  const app = await getAppBySlug(slug)
   if (!app) {
     notFound()
   }
 
   const platform = app.platform as Platform
-  const appName = app.name
-  const isWeb = platform === 'web'
 
   // Fetch screens for this app version
   let screens: Screen[] = []
-  if (app) {
+  {
     // Resolve "latest" to actual version ID
     let resolvedVersionId = versionId
     if (versionId === 'latest') {
@@ -69,6 +53,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
         .select({ id: appVersions.id })
         .from(appVersions)
         .where(and(eq(appVersions.appId, app.id), eq(appVersions.isLatest, true)))
+        .orderBy(desc(appVersions.uploadedAt))
         .limit(1)
       resolvedVersionId = latestVersion[0]?.id || versionId
     }
@@ -100,12 +85,10 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
   }
 
   // Fetch categories
-  const categories = app
-    ? await db
-        .select({ category: appCategories.category })
-        .from(appCategories)
-        .where(eq(appCategories.appId, app.id))
-    : []
+  const categories = await db
+    .select({ category: appCategories.category })
+    .from(appCategories)
+    .where(eq(appCategories.appId, app.id))
 
   // Check which screens the user has saved
   const user = await getUser()
@@ -128,115 +111,16 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
       <Header user={headerUser} platform={platform} />
 
       <main className="app-container">
-        {/* App Header Section - gap-y-16/24, pt-20/32 */}
-        <section className="flex flex-col gap-y-4 pt-5 md:gap-y-6 md:pt-8">
-          {/* App Icon - 96px desktop, 64px mobile with 30% border radius */}
-          <div className="w-fit">
-            <div className="hidden md:block">
-              <div className="size-24 relative flex-shrink-0 rounded-[30%] overflow-hidden after:absolute after:inset-0 after:rounded-[30%] after:shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]">
-                {app?.iconUrl ? (
-                  <Image
-                    src={app.iconUrl}
-                    alt={`${appName} icon`}
-                    fill
-                    className="rounded-[30%] object-cover"
-                  />
-                ) : (
-                  <div className="size-full bg-muted flex items-center justify-center">
-                    <span className="text-title-3 text-muted-foreground">
-                      {appName[0]?.toUpperCase()}
-                    </span>
-                  </div>
-                )}
-              </div>
+        <AppDetailHeader
+          app={app}
+          platform={platform}
+          categories={categories}
+          actions={
+            <div className="flex gap-x-2">
+              <AppActionButtons appId={app.id} />
             </div>
-            <div className="block md:hidden">
-              <div className="size-16 relative flex-shrink-0 rounded-[30%] overflow-hidden after:absolute after:inset-0 after:rounded-[30%] after:shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]">
-                {app?.iconUrl ? (
-                  <Image
-                    src={app.iconUrl}
-                    alt={`${appName} icon`}
-                    fill
-                    className="rounded-[30%] object-cover"
-                  />
-                ) : (
-                  <div className="size-full bg-muted flex items-center justify-center">
-                    <span className="text-feature-bold text-muted-foreground">
-                      {appName[0]?.toUpperCase()}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* App Title - text-title-2 mobile, text-title-1 desktop */}
-          <h1 className="text-title-2 md:text-title-1">
-            {appName}
-            {app?.tagline && (
-              <span className="hidden md:inline">
-                &nbsp;—<br />
-                <span className="inline-block max-w-[35ch] text-balance">{app.tagline}</span>
-              </span>
-            )}
-          </h1>
-
-          {/* PRO Banner */}
-          <aside className="pro-banner">
-            <div className="pro-banner-text">
-              <span className="badge-pro">PRO</span>
-              <span>
-                Upgrade for full access to {appName} and 1,000 other apps and sites —{' '}
-                <Link href="/pricing" className="underline hover:no-underline">
-                  Get Pro
-                </Link>
-              </span>
-            </div>
-          </aside>
-
-          {/* Metadata Row - gap-x-24 gap-x-24 (6rem) */}
-          <div className="flex gap-x-6 scrollbar-none overflow-x-auto -mx-4 -my-1 px-4 py-1 md:gap-x-8">
-            {/* Platform */}
-            <div className="flex shrink-0 flex-col gap-y-0.5">
-              <p className="metadata-label">Platform</p>
-              <div className="metadata-value">{isWeb ? 'Web' : 'iOS'}</div>
-            </div>
-
-            {/* Rating */}
-            <div className="flex shrink-0 flex-col gap-y-0.5">
-              <p className="metadata-label">Rating</p>
-              <button className="flex items-center gap-x-2 metadata-value hover:underline">
-                <RatingStars rating={parseFloat(app?.rating || '0')} />
-                {app?.rating || '0'} ({app?.ratingCount || 0})
-              </button>
-            </div>
-
-            {/* Category */}
-            {categories.length > 0 && (
-              <div className="flex shrink-0 flex-col gap-y-0.5">
-                <p className="metadata-label">Category</p>
-                <div className="flex gap-x-1">
-                  {categories.slice(0, 2).map((cat, i) => (
-                    <span key={cat.category}>
-                      <Link
-                        href={`/discover/apps/${platform}/latest?category=${encodeURIComponent(cat.category)}`}
-                        className="metadata-value hover:underline"
-                      >
-                        {cat.category}
-                      </Link>
-                      {i < Math.min(categories.length, 2) - 1 && ', '}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-x-2">
-            {app && <AppActionButtons appId={app.id} />}
-          </div>
-        </section>
+          }
+        />
 
         {/* Filter Bar with Content Type Tabs */}
         <div className="flex flex-col gap-y-2 mt-8">

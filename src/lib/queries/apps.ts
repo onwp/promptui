@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq, desc, inArray, and, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -6,6 +7,20 @@ import {
   screens as screensTable,
 } from "@/db/schema";
 import type { Platform, App } from "@/types";
+
+/**
+ * Request-scoped cached app lookup by slug.
+ * Shared between generateMetadata and the page component to avoid duplicate DB queries.
+ * React.cache() deduplicates within a single server request.
+ */
+export const getAppBySlug = cache(async (slug: string) => {
+  const result = await db
+    .select()
+    .from(appsTable)
+    .where(eq(appsTable.slug, slug))
+    .limit(1);
+  return result[0] || null;
+});
 
 const VALID_SORTS = ["latest", "popular", "top"] as const;
 

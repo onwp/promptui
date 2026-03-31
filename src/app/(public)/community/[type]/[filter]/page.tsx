@@ -9,6 +9,9 @@ import { CollectionCard, type CollectionCardData } from '@/components/shared/col
 import { getHeaderUser } from '@/lib/auth/server'
 import type { Platform } from '@/types'
 
+// Revalidate every 60s — community collections don't change frequently
+export const revalidate = 60
+
 type CommunityType = 'mobile' | 'web'
 type CommunityFilter = 'featured' | 'popular' | 'latest'
 
@@ -47,11 +50,14 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
   const headerUser = await getHeaderUser()
   const platformFilter: Platform = type === 'web' ? 'web' : 'ios'
 
-  // Step 1: Fetch public collections with owner info and screen count
-  const orderBy =
-    filter === 'latest'
-      ? desc(collections.createdAt)
-      : desc(collections.createdAt) // featured and popular both default to latest for now
+  // Step 1: Fetch public collections with owner info
+  // Platform-filtered screen count subquery ensures sort order matches displayed counts
+  const platformScreenCountSql = sql<number>`(
+    SELECT count(*)::int FROM collection_screens cs
+    INNER JOIN screens s ON cs.screen_id = s.id
+    INNER JOIN apps a ON s.app_id = a.id
+    WHERE cs.collection_id = ${collections.id} AND a.platform = ${platformFilter}
+  )`
 
   const publicCollections = await db
     .select({
@@ -66,7 +72,11 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
     .from(collections)
     .leftJoin(userProfiles, eq(collections.userId, userProfiles.id))
     .where(eq(collections.isPublic, true))
-    .orderBy(orderBy)
+    .orderBy(
+      filter === 'latest'
+        ? desc(collections.createdAt)
+        : sql`${platformScreenCountSql} DESC`
+    )
     .limit(24)
 
   if (publicCollections.length === 0) {
@@ -143,8 +153,8 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
     }
   }
 
-  // Step 3: Build card data, sort by screen count for "popular"
-  let collectionCards: CollectionCardData[] = publicCollections.map((c) => ({
+  // Step 3: Build card data (already sorted by DB query)
+  const collectionCards: CollectionCardData[] = publicCollections.map((c) => ({
     id: c.id,
     name: c.name,
     description: c.description,
@@ -155,10 +165,6 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
     },
     previewScreens: previewMap.get(c.id) || [],
   }))
-
-  if (filter === 'popular') {
-    collectionCards.sort((a, b) => b.screenCount - a.screenCount)
-  }
 
   return (
     <div className="min-h-screen bg-background">

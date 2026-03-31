@@ -1,13 +1,14 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { eq, and, ilike } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { apps as appsTable, appCategories } from '@/db/schema'
 import { Header } from '@/components/layout'
 import { GetProLink } from '@/components/pricing'
 import { getHeaderUser } from '@/lib/auth/server'
 import { fetchAppsWithMeta } from '@/lib/queries/apps'
+import { searchApps } from '@/lib/queries/search'
 import { AppGridWithPagination } from './app-grid-with-pagination'
 import type { Platform, App } from '@/types'
 
@@ -57,65 +58,18 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
     .innerJoin(appsTable, eq(appCategories.appId, appsTable.id))
     .where(eq(appsTable.platform, platform))
     .orderBy(appCategories.category)
+    .limit(200)
 
   const categories = uniqueCategories.map(c => c.category)
 
-  // Fetch apps — use shared query for standard browse, inline for search
+  // Fetch apps — use shared search for text queries, fetchAppsWithMeta for browse
   let apps: App[]
   if (searchQuery) {
-    // Search requires ilike which the shared function doesn't support
-    const { desc, inArray } = await import('drizzle-orm')
-    const orderBy = sort === 'popular' || sort === 'top'
-      ? desc(appsTable.ratingCount)
-      : desc(appsTable.createdAt)
-
-    const whereConditions = [eq(appsTable.platform, platform)]
-    const escapedQuery = searchQuery.replace(/[%_\\]/g, '\\$&')
-    whereConditions.push(ilike(appsTable.name, `%${escapedQuery}%`))
-
-    const dbApps = await db
-      .select()
-      .from(appsTable)
-      .where(and(...whereConditions))
-      .orderBy(orderBy)
-      .limit(24)
-
-    if (dbApps.length > 0) {
-      const { sql } = await import('drizzle-orm')
-      const { screens: screensTable } = await import('@/db/schema')
-      const appIds = dbApps.map(a => a.id)
-
-      const [cats, counts] = await Promise.all([
-        db.select({ appId: appCategories.appId, category: appCategories.category })
-          .from(appCategories).where(inArray(appCategories.appId, appIds)),
-        db.select({ appId: screensTable.appId, count: sql<number>`count(*)::int` })
-          .from(screensTable).where(inArray(screensTable.appId, appIds)).groupBy(screensTable.appId),
-      ])
-
-      const catMap = new Map<string, string[]>()
-      for (const c of cats) {
-        const arr = catMap.get(c.appId) || []
-        arr.push(c.category)
-        catMap.set(c.appId, arr)
-      }
-      const countMap = new Map(counts.map(c => [c.appId, c.count]))
-
-      apps = dbApps.map((app) => ({
-        id: app.id,
-        name: app.name,
-        slug: app.slug,
-        platform: app.platform as Platform,
-        tagline: app.tagline || '',
-        iconUrl: app.iconUrl || '',
-        rating: parseFloat(app.rating || '0'),
-        ratingCount: app.ratingCount || 0,
-        isNew: app.isNew || false,
-        categories: catMap.get(app.id) || [],
-        screensCount: countMap.get(app.id) || 0,
-      }))
-    } else {
-      apps = []
-    }
+    apps = await searchApps({
+      platform,
+      query: searchQuery,
+      categories: selectedCategory ? [selectedCategory] : undefined,
+    })
   } else {
     apps = await fetchAppsWithMeta({
       platform,

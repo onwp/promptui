@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { userProfiles, savedScreens, collections } from "@/db/schema";
 import { Header } from "@/components/layout";
 import { getHeaderUser, getUser } from "@/lib/auth/server";
+import { checkIsPro } from "@/lib/subscription";
 import { AccountActions } from "./account-actions";
 
 export const metadata: Metadata = {
@@ -41,11 +42,7 @@ export default async function AccountPage() {
       .where(eq(collections.userId, user.id)),
   ]);
 
-  const tier = profile?.subscriptionTier
-  const isPro =
-    (tier === "pro" || tier === "max") &&
-    (!profile?.subscriptionEndsAt ||
-      new Date(profile.subscriptionEndsAt) > new Date());
+  const isPro = checkIsPro(profile);
 
   return (
     <div className="min-h-screen bg-background">

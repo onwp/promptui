@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
+import Link from "next/link";
 import { Bookmark, Copy, Check, Share2, ChevronLeft, ChevronRight } from "lucide-react";
 import { saveScreen, unsaveScreen } from "@/app/actions/screens";
 
@@ -43,15 +44,21 @@ export function SaveButton({ screenId, isSaved: initialSaved = false }: SaveButt
 
 export function CopyButton({ imageUrl }: { imageUrl: string | null }) {
   const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+
+  useEffect(() => {
+    return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
+  }, []);
 
   const handleCopy = async () => {
     if (!imageUrl) return;
     try {
       await navigator.clipboard.writeText(imageUrl);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API may fail
+      // Clipboard API may fail in insecure contexts
     }
   };
 
@@ -100,20 +107,20 @@ export function NavigationArrows({
   return (
     <>
       {prevScreenId && (
-        <a
+        <Link
           href={`/screens/${prevScreenId}`}
           className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center size-12 rounded-full bg-white/10 text-white/70 hover:text-white hover:bg-white/20 transition-colors"
         >
           <ChevronLeft className="size-6" />
-        </a>
+        </Link>
       )}
       {nextScreenId && (
-        <a
+        <Link
           href={`/screens/${nextScreenId}`}
           className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center size-12 rounded-full bg-white/10 text-white/70 hover:text-white hover:bg-white/20 transition-colors"
         >
           <ChevronRight className="size-6" />
-        </a>
+        </Link>
       )}
     </>
   );

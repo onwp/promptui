@@ -41,10 +41,12 @@ const currentPricing = {
 
 export function PricingModal({ open, onOpenChange }: PricingModalProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const router = useRouter()
 
   const handleUpgrade = async () => {
     setIsLoading(true)
+    setError(null)
     try {
       const res = await fetch('/api/checkout', { method: 'POST' })
       const data = await res.json()
@@ -59,9 +61,11 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
 
       if (data.url && typeof data.url === 'string' && data.url.startsWith('https://')) {
         window.location.href = data.url
+      } else {
+        setError('Unable to start checkout. Please try again.')
       }
     } catch {
-      // Checkout creation failed — LemonSqueezy may not be configured
+      setError('Unable to start checkout. Please try again.')
     } finally {
       setIsLoading(false)
     }
@@ -134,6 +138,10 @@ export function PricingModal({ open, onOpenChange }: PricingModalProps) {
               >
                 {isLoading ? 'Redirecting...' : 'Upgrade'}
               </Button>
+
+              {error && (
+                <p className="text-sm text-destructive text-center">{error}</p>
+              )}
 
               <ul className="flex flex-col gap-1">
                 {proFeatures.map((feature) => (

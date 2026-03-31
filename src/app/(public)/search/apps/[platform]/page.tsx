@@ -1,20 +1,13 @@
+import { Suspense } from 'react'
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { eq, and, ilike, inArray, desc, sql } from 'drizzle-orm'
-import { db } from '@/db'
-import {
-  apps as appsTable,
-  appCategories,
-  screens as screensTable,
-  screenPatterns,
-  screenElements,
-} from '@/db/schema'
 import { notFound } from 'next/navigation'
 import { Header } from '@/components/layout'
 import { GetProLink } from '@/components/pricing'
 import { getHeaderUser } from '@/lib/auth/server'
 import { FilterBar } from '@/components/filters/filter-bar'
 import { SearchResults } from './search-results'
+import { searchApps } from '@/lib/queries/search'
 import type { Platform, App } from '@/types'
 
 interface SearchPageProps {
@@ -73,154 +66,13 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
   let apps: App[] = []
 
   if (hasAnything) {
-    // Narrow down candidate app IDs through junction tables
-    let candidateAppIds: Set<string> | null = null
-
-    // Filter by screen patterns
-    if (patterns && patterns.length > 0) {
-      const matchingScreens = await db
-        .select({ appId: screensTable.appId })
-        .from(screenPatterns)
-        .innerJoin(screensTable, eq(screenPatterns.screenId, screensTable.id))
-        .innerJoin(appsTable, eq(screensTable.appId, appsTable.id))
-        .where(
-          and(
-            inArray(screenPatterns.pattern, patterns),
-            eq(appsTable.platform, platform)
-          )
-        )
-
-      const ids = new Set(matchingScreens.map((r) => r.appId))
-      candidateAppIds = candidateAppIds
-        ? new Set([...candidateAppIds].filter((id) => ids.has(id)))
-        : ids
-    }
-
-    // Filter by UI elements
-    if (elements && elements.length > 0 && (candidateAppIds === null || candidateAppIds.size > 0)) {
-      const matchingScreens = await db
-        .select({ appId: screensTable.appId })
-        .from(screenElements)
-        .innerJoin(screensTable, eq(screenElements.screenId, screensTable.id))
-        .innerJoin(appsTable, eq(screensTable.appId, appsTable.id))
-        .where(
-          and(
-            inArray(screenElements.element, elements),
-            eq(appsTable.platform, platform)
-          )
-        )
-
-      const ids = new Set(matchingScreens.map((r) => r.appId))
-      candidateAppIds = candidateAppIds
-        ? new Set([...candidateAppIds].filter((id) => ids.has(id)))
-        : ids
-    }
-
-    // Filter by categories
-    if (categories && categories.length > 0 && (candidateAppIds === null || candidateAppIds.size > 0)) {
-      const matchingApps = await db
-        .select({ appId: appCategories.appId })
-        .from(appCategories)
-        .innerJoin(appsTable, eq(appCategories.appId, appsTable.id))
-        .where(
-          and(
-            inArray(appCategories.category, categories),
-            eq(appsTable.platform, platform)
-          )
-        )
-
-      const ids = new Set(matchingApps.map((r) => r.appId))
-      candidateAppIds = candidateAppIds
-        ? new Set([...candidateAppIds].filter((id) => ids.has(id)))
-        : ids
-    }
-
-    // Only query if we still have candidates (or no junction filters were applied)
-    if (candidateAppIds === null || candidateAppIds.size > 0) {
-      const whereConditions = [eq(appsTable.platform, platform)]
-
-      if (candidateAppIds) {
-        whereConditions.push(inArray(appsTable.id, [...candidateAppIds]))
-      }
-
-      if (hasQuery) {
-        const escapedQuery = query!.replace(/[%_\\]/g, '\\$&')
-        whereConditions.push(ilike(appsTable.name, `%${escapedQuery}%`))
-      }
-
-      const dbApps = await db
-        .select()
-        .from(appsTable)
-        .where(and(...whereConditions))
-        .orderBy(desc(appsTable.ratingCount))
-        .limit(24)
-
-      if (dbApps.length > 0) {
-        const appIds = dbApps.map((app) => app.id)
-
-        // Fetch categories, preview screens, and screen counts in parallel
-        const [allCategories, allScreens, screenCounts] = await Promise.all([
-          db
-            .select({
-              appId: appCategories.appId,
-              category: appCategories.category,
-            })
-            .from(appCategories)
-            .where(inArray(appCategories.appId, appIds)),
-          db
-            .select({
-              appId: screensTable.appId,
-              imageUrl: screensTable.imageUrl,
-            })
-            .from(screensTable)
-            .where(
-              and(
-                inArray(screensTable.appId, appIds),
-                eq(screensTable.isHighlight, true)
-              )
-            ),
-          db
-            .select({
-              appId: screensTable.appId,
-              count: sql<number>`count(*)::int`,
-            })
-            .from(screensTable)
-            .where(inArray(screensTable.appId, appIds))
-            .groupBy(screensTable.appId),
-        ])
-
-        const categoriesByAppId = new Map<string, string[]>()
-        for (const cat of allCategories) {
-          const existing = categoriesByAppId.get(cat.appId) || []
-          existing.push(cat.category)
-          categoriesByAppId.set(cat.appId, existing)
-        }
-
-        const previewByAppId = new Map<string, string>()
-        for (const screen of allScreens) {
-          if (!previewByAppId.has(screen.appId)) {
-            previewByAppId.set(screen.appId, screen.imageUrl)
-          }
-        }
-
-        const screenCountMap = new Map(screenCounts.map(sc => [sc.appId, sc.count]))
-
-        apps = dbApps.map((app) => ({
-          id: app.id,
-          name: app.name,
-          slug: app.slug,
-          platform: app.platform as Platform,
-          tagline: app.tagline || '',
-          iconUrl: app.iconUrl || '',
-          rating: parseFloat(app.rating || '0'),
-          ratingCount: app.ratingCount || 0,
-          isNew: app.isNew || false,
-          categories: categoriesByAppId.get(app.id) || [],
-          screensCount: screenCountMap.get(app.id) || 0,
-          previewUrl: previewByAppId.get(app.id),
-        }))
-      }
-    }
+    apps = await searchApps({
+      platform,
+      query: hasQuery ? query : undefined,
+      categories,
+      patterns,
+      elements,
+    })
   }
 
   const platformLabel = platform === 'ios' ? 'iOS' : 'Web'
@@ -308,7 +160,9 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
               {apps.length}
               {apps.length === 24 ? '+' : ''} results
             </p>
-            <SearchResults initialApps={apps} platform={platform} />
+            <Suspense>
+              <SearchResults initialApps={apps} platform={platform} />
+            </Suspense>
           </>
         )}
       </div>

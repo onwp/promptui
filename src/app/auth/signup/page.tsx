@@ -122,6 +122,7 @@ function SignupForm() {
               placeholder="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              maxLength={100}
               required
             />
           </div>

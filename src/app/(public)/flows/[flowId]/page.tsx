@@ -68,46 +68,30 @@ export default async function FlowDetailPage({ params }: FlowDetailPageProps) {
     notFound()
   }
 
-  // Fetch app
-  const appResult = await db
-    .select()
-    .from(apps)
-    .where(eq(apps.id, flow.appId))
-    .limit(1)
+  // Fetch app, flow screens, parent flow, and child flows in parallel
+  const [appResult, flowScreensList, parentResult, childFlows] = await Promise.all([
+    db.select().from(apps).where(eq(apps.id, flow.appId)).limit(1),
+    db
+      .select({
+        screenId: flowScreens.screenId,
+        orderIndex: flowScreens.orderIndex,
+        imageUrl: screensTable.imageUrl,
+        thumbnailUrl: screensTable.thumbnailUrl,
+      })
+      .from(flowScreens)
+      .innerJoin(screensTable, eq(flowScreens.screenId, screensTable.id))
+      .where(eq(flowScreens.flowId, flowId))
+      .orderBy(flowScreens.orderIndex),
+    flow.parentFlowId && UUID_REGEX.test(flow.parentFlowId)
+      ? db.select({ id: flows.id, name: flows.name }).from(flows).where(eq(flows.id, flow.parentFlowId)).limit(1)
+      : Promise.resolve([]),
+    db.select({ id: flows.id, name: flows.name, flowAction: flows.flowAction }).from(flows).where(eq(flows.parentFlowId, flowId)),
+  ])
 
   const app = appResult[0]
   const platform = (app?.platform || 'ios') as Platform
   const isWeb = platform === 'web'
-
-  // Fetch flow screens in order
-  const flowScreensList = await db
-    .select({
-      screenId: flowScreens.screenId,
-      orderIndex: flowScreens.orderIndex,
-      imageUrl: screensTable.imageUrl,
-      thumbnailUrl: screensTable.thumbnailUrl,
-    })
-    .from(flowScreens)
-    .innerJoin(screensTable, eq(flowScreens.screenId, screensTable.id))
-    .where(eq(flowScreens.flowId, flowId))
-    .orderBy(flowScreens.orderIndex)
-
-  // Fetch parent flow if exists
-  let parentFlow: { id: string; name: string } | null = null
-  if (flow.parentFlowId && UUID_REGEX.test(flow.parentFlowId)) {
-    const parent = await db
-      .select({ id: flows.id, name: flows.name })
-      .from(flows)
-      .where(eq(flows.id, flow.parentFlowId))
-      .limit(1)
-    parentFlow = parent[0] || null
-  }
-
-  // Fetch child flows
-  const childFlows = await db
-    .select({ id: flows.id, name: flows.name, flowAction: flows.flowAction })
-    .from(flows)
-    .where(eq(flows.parentFlowId, flowId))
+  const parentFlow = parentResult[0] || null
 
   return (
     <div className="min-h-screen bg-background">

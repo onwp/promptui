@@ -9,7 +9,6 @@ interface ScreenGridProps {
   screens: Screen[]
   appName?: string
   isLoading?: boolean
-  onScreenClick?: (screenId: string) => void
   onSaveScreen?: (screenId: string) => void
   savedScreenIds?: string[]
   platform?: Platform
@@ -20,7 +19,6 @@ export function ScreenGrid({
   screens,
   appName,
   isLoading,
-  onScreenClick,
   onSaveScreen,
   savedScreenIds = [],
   platform = 'ios',
@@ -59,7 +57,6 @@ export function ScreenGrid({
           key={screen.id}
           screen={screen}
           appName={appName || screen.app?.name}
-          onClick={() => onScreenClick?.(screen.id)}
           onSave={() => onSaveScreen?.(screen.id)}
           isSaved={savedSet.has(screen.id)}
           showHighlightBadge={showHighlightBadge}
@@ -72,7 +69,7 @@ export function ScreenGrid({
 
 function ScreenCardSkeleton({ platform = 'ios' }: { platform?: Platform }) {
   const isWeb = platform === 'web'
-  const aspectRatio = isWeb ? '1.6 / 1' : '10 / 14'
+  const aspectRatio = isWeb ? '1.6 / 1' : '0.462544 / 1'
   const borderRadius = isWeb ? 'rounded-lg' : 'rounded-[28px]'
 
   return (
