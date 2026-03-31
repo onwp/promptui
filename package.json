@@ -12,9 +12,7 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "npx tsx scripts/seed.ts",
-    "scrape": "npx tsx scripts/importer/importer.ts",
-    "scrape:browser": "npx tsx scripts/importer/browser-importer.ts",
-    "email:dev": "email dev --dir src/lib/email/templates",
+"email:dev": "email dev --dir src/lib/email/templates",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -6,11 +6,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'bytescale.app-source.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
         hostname: '*.upcdn.io',
         pathname: '/**',
       },
@@ -32,7 +27,7 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://bytescale.app-source.com https://*.upcdn.io",
+              "img-src 'self' data: blob: https://*.upcdn.io",
               "font-src 'self' https://fonts.gstatic.com",
               "connect-src 'self' https://*.lemonsqueezy.com",
               "frame-src 'self' https://*.lemonsqueezy.com",

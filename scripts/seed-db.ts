@@ -1,6 +1,6 @@
 /**
  * Database Seed Script
- * Seeds the database with AppSource app data
+ * Seeds the database with app data from scraped-data directory
  *
  * Usage: DATABASE_URL="..." bun run scripts/seed-db.ts
  */

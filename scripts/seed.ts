@@ -25,8 +25,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * Shape of each app in app-source-mobile-apps.json / app-source-web-apps.json
- * (produced by the Chrome extension importer)
+ * Shape of each app in the seed data JSON files
  */
 interface ScrapedApp {
   appId: string;
@@ -42,11 +41,11 @@ interface ScrapedApp {
 }
 
 /**
- * Clean Bytescale URLs by removing width/height/quality limiter params
+ * Clean image CDN URLs by removing width/height/quality limiter params
  * so we get full-resolution, non-blurred images.
- * F13 fix: Unified implementation matching importer logic
+ * Strip limiter params to get full-resolution images
  */
-function cleanBytescaleUrl(url: string): string {
+function cleanImageUrl(url: string): string {
   if (!url) return url;
   try {
     const urlObj = new URL(url);
@@ -54,8 +53,8 @@ function cleanBytescaleUrl(url: string): string {
     for (const p of ["w", "h", "width", "height", "fit", "q", "quality", "blur"]) {
       urlObj.searchParams.delete(p);
     }
-    // For bytescale URLs, strip all remaining query params too
-    if (url.includes("bytescale.app-source.com") || url.includes("upcdn.io")) {
+    // For CDN URLs, strip all remaining query params too
+    if (url.includes("upcdn.io")) {
       return `${urlObj.origin}${urlObj.pathname}`;
     }
     return urlObj.toString();
@@ -78,7 +77,7 @@ function generateSlug(name: string, platform: string): string {
 }
 
 /**
- * Extract screen UUID from a bytescale URL.
+ * Extract screen UUID from an image CDN URL.
  * Supports patterns: /app_screens/{uuid}.ext and /screens/{uuid}.ext
  * F9 fix: Support more URL patterns
  */
@@ -97,8 +96,8 @@ async function seed() {
   const dataDir = path.join(__dirname, "..", "scraped-data");
 
   // Load both iOS and web app data
-  const mobileFile = path.join(dataDir, "app-source-mobile-apps.json");
-  const webFile = path.join(dataDir, "app-source-web-apps.json");
+  const mobileFile = path.join(dataDir, "mobile-apps.json");
+  const webFile = path.join(dataDir, "web-apps.json");
 
   const allApps: ScrapedApp[] = [];
 
@@ -119,7 +118,7 @@ async function seed() {
   }
 
   if (allApps.length === 0) {
-    console.error("No apps found. Run the importer first.");
+    console.error("No apps found. Place seed data in scraped-data directory first.");
     process.exit(1);
   }
 
@@ -160,7 +159,7 @@ async function seed() {
       await db.transaction(async (tx) => {
         for (const appData of batch) {
           const slug = appData.slug || generateSlug(appData.name, appData.platform);
-          const cleanedIconUrl = appData.iconUrl ? cleanBytescaleUrl(appData.iconUrl) : null;
+          const cleanedIconUrl = appData.iconUrl ? cleanImageUrl(appData.iconUrl) : null;
 
           // 1. Insert app (F1/F2 fix: proper error logging, simplified insert)
           try {
@@ -222,7 +221,7 @@ async function seed() {
           if (appData.screenUrls && appData.screenUrls.length > 0) {
             for (let si = 0; si < appData.screenUrls.length; si++) {
               const rawUrl = appData.screenUrls[si];
-              const cleanUrl = cleanBytescaleUrl(rawUrl);
+              const cleanUrl = cleanImageUrl(rawUrl);
               const screenId = extractScreenId(rawUrl);
 
               if (!screenId) {

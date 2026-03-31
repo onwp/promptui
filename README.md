@@ -1,6 +1,6 @@
 # PromptUI
 
-AI-powered prompts for recreating mobile and web app UIs. Browse a AppSource-style library of app screenshots and get one-shot AI prompts optimized for v0, Claude CLI, Cursor, React Native, and SwiftUI.
+AI-powered prompts for recreating mobile and web app UIs. Browse a curated library of app screenshots and get one-shot AI prompts optimized for v0, Claude CLI, Cursor, React Native, and SwiftUI.
 
 ## Tech Stack
 

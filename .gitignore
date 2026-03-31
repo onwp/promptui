@@ -41,11 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Browser profiles (importers)
-.brave-importer-profile/
-.chrome-importer-profile/
-
-# Scraped data
+# Local data
 /scraped-data/
 *.tmp
 /tmp/
