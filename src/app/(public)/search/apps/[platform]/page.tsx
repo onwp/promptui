@@ -8,6 +8,7 @@ import { getHeaderUser } from '@/lib/auth/server'
 import { FilterBar } from '@/components/filters/filter-bar'
 import { SearchResults } from './search-results'
 import { searchApps } from '@/lib/queries/search'
+import { APPS_PAGE_SIZE, MAX_SEARCH_FILTER_ITEMS, MAX_SEARCH_QUERY_LENGTH } from '@/lib/constants'
 import type { Platform, App } from '@/types'
 
 interface SearchPageProps {
@@ -24,7 +25,7 @@ interface SearchPageProps {
 
 /** Strip characters that could break HTML attribute context in meta tags */
 function sanitizeForMeta(str: string): string {
-  return str.replace(/[<>"'&]/g, '').slice(0, 200)
+  return str.replace(/[<>"'&]/g, '').slice(0, MAX_SEARCH_QUERY_LENGTH)
 }
 
 export async function generateMetadata({ params, searchParams }: SearchPageProps): Promise<Metadata> {
@@ -49,12 +50,12 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
     notFound()
   }
   const { q: rawQuery, category, pattern, element } = await searchParams
-  const query = rawQuery?.slice(0, 200)
+  const query = rawQuery?.slice(0, MAX_SEARCH_QUERY_LENGTH)
   const headerUser = await getHeaderUser()
 
-  const categories = category?.split(',').filter(Boolean).slice(0, 20)
-  const patterns = pattern?.split(',').filter(Boolean).slice(0, 20)
-  const elements = element?.split(',').filter(Boolean).slice(0, 20)
+  const categories = category?.split(',').filter(Boolean).slice(0, MAX_SEARCH_FILTER_ITEMS)
+  const patterns = pattern?.split(',').filter(Boolean).slice(0, MAX_SEARCH_FILTER_ITEMS)
+  const elements = element?.split(',').filter(Boolean).slice(0, MAX_SEARCH_FILTER_ITEMS)
 
   const hasQuery = query && query.trim().length > 0
   const hasFilters =
@@ -158,10 +159,14 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
           <>
             <p className="text-caption text-muted-foreground mb-4">
               {apps.length}
-              {apps.length === 24 ? '+' : ''} results
+              {apps.length === APPS_PAGE_SIZE ? '+' : ''} results
             </p>
             <Suspense>
-              <SearchResults initialApps={apps} platform={platform} />
+              <SearchResults
+                key={`${platform}|${query ?? ''}|${categories?.join(',') ?? ''}|${patterns?.join(',') ?? ''}|${elements?.join(',') ?? ''}`}
+                initialApps={apps}
+                platform={platform}
+              />
             </Suspense>
           </>
         )}

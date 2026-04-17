@@ -6,10 +6,9 @@ import type { Flow, Screen } from '@/types'
 
 interface FlowCardProps {
   flow: Flow & { screens?: Screen[]; screenCount: number }
-  appSlug?: string
 }
 
-export function FlowCard({ flow, appSlug }: FlowCardProps) {
+export function FlowCard({ flow }: FlowCardProps) {
   const previewScreens = flow.screens?.slice(0, 4) || []
 
   return (

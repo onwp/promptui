@@ -12,6 +12,7 @@ import {
   removeFromCollectionSchema,
 } from "@/lib/validations/collections";
 import { rateLimit } from "@/lib/rate-limit";
+import { MAX_COLLECTIONS_PER_USER, MAX_SCREENS_PER_COLLECTION } from "@/lib/constants";
 
 export async function createCollection(name: string, description?: string) {
   const validation = createCollectionSchema.safeParse({ name, description });
@@ -31,7 +32,6 @@ export async function createCollection(name: string, description?: string) {
   }
 
   // Atomic: only insert if count is below limit (prevents concurrent requests exceeding quota)
-  const MAX_COLLECTIONS_PER_USER = 100;
   try {
     const result = await db.execute<{ id: string; name: string; description: string | null }>(sql`
       INSERT INTO collections (id, user_id, name, description, created_at)
@@ -41,7 +41,7 @@ export async function createCollection(name: string, description?: string) {
     `);
 
     if (result.rowCount === 0) {
-      return { error: "You've reached the maximum number of collections (100)" };
+      return { error: `You've reached the maximum number of collections (${MAX_COLLECTIONS_PER_USER})` };
     }
 
     revalidatePath("/saved");
@@ -158,7 +158,6 @@ export async function addToCollection(collectionId: string, screenId: string) {
   }
 
   // Atomic: verify ownership, check count limit, and insert in a single query
-  const MAX_SCREENS_PER_COLLECTION = 500;
   try {
     const result = await db.execute(sql`
       INSERT INTO collection_screens (collection_id, screen_id, added_at)
@@ -178,7 +177,7 @@ export async function addToCollection(collectionId: string, screenId: string) {
       if (owns.length === 0) {
         return { error: "Collection not found" };
       }
-      return { error: "Collection is full (max 500 screens) or screen already added" };
+      return { error: `Collection is full (max ${MAX_SCREENS_PER_COLLECTION} screens) or screen already added` };
     }
   } catch {
     return { error: "Failed to add to collection" };

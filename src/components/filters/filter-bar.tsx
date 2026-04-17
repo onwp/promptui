@@ -94,17 +94,21 @@ export function FilterBar({ platform }: FilterBarProps) {
       {allActiveFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           {allActiveFilters.map(({ type, value }) => (
-            <Badge
+            <button
               key={`${type}-${value}`}
-              variant="secondary"
-              className="gap-1 pr-1 cursor-pointer"
+              type="button"
               onClick={() => removeFilter(type, value)}
+              aria-label={`Remove filter: ${value}`}
+              className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {value}
-              <X className="h-3 w-3" />
-            </Badge>
+              <Badge variant="secondary" className="gap-1 pr-1">
+                {value}
+                <X className="h-3 w-3" aria-hidden="true" />
+              </Badge>
+            </button>
           ))}
           <button
+            type="button"
             onClick={clearAll}
             className="text-caption text-muted-foreground hover:text-foreground transition-colors"
           >

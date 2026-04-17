@@ -35,6 +35,15 @@ export const GRID_COLS = {
 
 // Pagination
 export const DEFAULT_PAGE_SIZE = 20
+/** Apps and search-result grids paginate in blocks of 24 (4 columns × 6 rows). */
+export const APPS_PAGE_SIZE = 24
+/** Search inputs and metadata are clamped to this length to bound work. */
+export const MAX_SEARCH_QUERY_LENGTH = 200
+/** Per-filter array length cap for search queries (prevents DoS via giant IN clauses). */
+export const MAX_SEARCH_FILTER_ITEMS = 20
+/** Hard caps on user-owned resources. */
+export const MAX_COLLECTIONS_PER_USER = 100
+export const MAX_SCREENS_PER_COLLECTION = 500
 
 // Sort options
 export const SORT_OPTIONS = [

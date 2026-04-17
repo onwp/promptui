@@ -10,6 +10,7 @@ import {
   primaryKey,
   index,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm";
@@ -141,7 +142,7 @@ export const flows = pgTable(
       .references(() => apps.id, { onDelete: "cascade" }),
     name: varchar("name", { length: 255 }).notNull(),
     flowAction: varchar("flow_action", { length: 100 }),
-    parentFlowId: uuid("parent_flow_id").references((): any => flows.id, { onDelete: "set null" }),
+    parentFlowId: uuid("parent_flow_id").references((): AnyPgColumn => flows.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   },
   (table) => ({

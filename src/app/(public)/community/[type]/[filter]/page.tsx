@@ -39,12 +39,12 @@ const filterOptions = [
   { value: 'latest', label: 'Latest' },
 ] as const
 
-const VALID_TYPES = ['mobile', 'web'] as const
-const VALID_FILTERS = ['featured', 'popular', 'latest'] as const
+const VALID_TYPES: readonly string[] = ['mobile', 'web']
+const VALID_FILTERS: readonly string[] = ['featured', 'popular', 'latest']
 
 export default async function CommunityPage({ params }: CommunityPageProps) {
   const { type, filter } = await params
-  if (!VALID_TYPES.includes(type as typeof VALID_TYPES[number]) || !VALID_FILTERS.includes(filter as typeof VALID_FILTERS[number])) {
+  if (!VALID_TYPES.includes(type) || !VALID_FILTERS.includes(filter)) {
     notFound()
   }
   const headerUser = await getHeaderUser()

@@ -7,7 +7,26 @@ import { userProfiles, user } from "@/db/schema";
 import { logger } from "@/lib/logger";
 import { env } from "@/lib/env";
 import { sendEmail, SubscriptionConfirmedEmail } from "@/lib/email";
-import type { SubscriptionTier } from "@/types/database";
+import { tierFromLemonSqueezyStatus } from "@/lib/subscription";
+
+// Shape of the LemonSqueezy webhook body we consume.
+// Everything is optional — we read defensively and validate before use.
+interface LemonSqueezyWebhookEvent {
+  meta?: {
+    event_name?: string;
+    webhook_id?: string;
+    custom_data?: { user_id?: string };
+  };
+  data?: {
+    attributes?: {
+      user_email?: string;
+      customer_id?: number | string;
+      status?: string;
+      ends_at?: string | null;
+      renews_at?: string | null;
+    };
+  };
+}
 
 // Webhook dedup: Redis when available (production), in-memory fallback (local dev)
 const DEDUP_TTL_SECONDS = 60 * 60 * 24; // 24h
@@ -83,7 +102,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
-    const event = JSON.parse(payload);
+    // Malformed JSON: return 400 so LemonSqueezy stops retrying.
+    // A 500 would trigger retry storms for an unrecoverable client error.
+    let event: LemonSqueezyWebhookEvent;
+    try {
+      event = JSON.parse(payload) as LemonSqueezyWebhookEvent;
+    } catch {
+      logger.error("Webhook payload is not valid JSON");
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
     const eventName = event.meta?.event_name;
     const webhookId = event.meta?.webhook_id;
 
@@ -93,8 +120,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    const customData = event.meta?.custom_data || {};
-    let userId = customData.user_id;
+    const customData = event.meta?.custom_data ?? {};
+    let userId: string | null = customData.user_id ?? null;
     const customerEmail = event.data?.attributes?.user_email;
 
     // Validate user_id from custom_data against the LemonSqueezy customer email
@@ -112,7 +139,7 @@ export async function POST(request: NextRequest) {
           matchedUserId: matchingUser[0]?.id,
         });
         // Fall back to email-based lookup instead of trusting the spoofed user_id
-        userId = matchingUser[0]?.id || null;
+        userId = matchingUser[0]?.id ?? null;
       }
     }
 
@@ -136,9 +163,7 @@ export async function POST(request: NextRequest) {
 
         // Map LS status to subscription tier — keep access for active and trial only.
         // past_due means payment failed — downgrade immediately (checkIsPro grace period covers webhook delay)
-        const tier: SubscriptionTier = (status === "active" || status === "on_trial")
-          ? "pro"
-          : "free";
+        const tier = tierFromLemonSqueezyStatus(status);
         const subscriptionEndsAt = endsAt
           ? new Date(endsAt)
           : renewsAt

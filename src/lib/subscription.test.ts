@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { checkIsPro } from './subscription'
+import { checkIsPro, tierFromLemonSqueezyStatus } from './subscription'
 
 describe('checkIsPro', () => {
   beforeEach(() => {
@@ -74,5 +74,32 @@ describe('checkIsPro', () => {
       subscriptionTier: 'pro',
       subscriptionEndsAt: exactBoundary,
     })).toBe(false) // boundary is not inclusive (> not >=)
+  })
+})
+
+describe('tierFromLemonSqueezyStatus', () => {
+  it('maps active to pro', () => {
+    expect(tierFromLemonSqueezyStatus('active')).toBe('pro')
+  })
+
+  it('maps on_trial to pro', () => {
+    expect(tierFromLemonSqueezyStatus('on_trial')).toBe('pro')
+  })
+
+  it('maps past_due to free (we downgrade immediately; grace covers webhook lag)', () => {
+    expect(tierFromLemonSqueezyStatus('past_due')).toBe('free')
+  })
+
+  it('maps cancelled/expired/unpaid to free', () => {
+    expect(tierFromLemonSqueezyStatus('cancelled')).toBe('free')
+    expect(tierFromLemonSqueezyStatus('expired')).toBe('free')
+    expect(tierFromLemonSqueezyStatus('unpaid')).toBe('free')
+  })
+
+  it('maps unknown values to free (fail closed)', () => {
+    expect(tierFromLemonSqueezyStatus('mystery')).toBe('free')
+    expect(tierFromLemonSqueezyStatus('')).toBe('free')
+    expect(tierFromLemonSqueezyStatus(null)).toBe('free')
+    expect(tierFromLemonSqueezyStatus(undefined)).toBe('free')
   })
 })

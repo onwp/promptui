@@ -9,6 +9,7 @@ import { GetProLink } from '@/components/pricing'
 import { getHeaderUser } from '@/lib/auth/server'
 import { fetchAppsWithMeta } from '@/lib/queries/apps'
 import { searchApps } from '@/lib/queries/search'
+import { APPS_PAGE_SIZE, MAX_SEARCH_QUERY_LENGTH } from '@/lib/constants'
 import { AppGridWithPagination } from './app-grid-with-pagination'
 import type { Platform, App } from '@/types'
 
@@ -48,7 +49,7 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
     notFound()
   }
   const { category: selectedCategory, search: rawSearch } = await searchParams
-  const searchQuery = rawSearch?.slice(0, 200)
+  const searchQuery = rawSearch?.slice(0, MAX_SEARCH_QUERY_LENGTH)
   const headerUser = await getHeaderUser()
 
   // Fetch unique categories for this platform from the database
@@ -74,7 +75,7 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
     apps = await fetchAppsWithMeta({
       platform,
       sort,
-      limit: 24,
+      limit: APPS_PAGE_SIZE,
       category: selectedCategory,
     })
 
@@ -208,8 +209,10 @@ export default async function DiscoverPage({ params, searchParams }: DiscoverPag
           </span>
         </aside>
 
-        {/* App Grid with Pagination */}
+        {/* App Grid with Pagination
+            Key forces a remount + state reset when the filter set changes. */}
         <AppGridWithPagination
+          key={`${platform}|${sort}|${selectedCategory ?? ''}|${searchQuery ?? ''}`}
           initialApps={apps}
           platform={platform}
           sort={sort}

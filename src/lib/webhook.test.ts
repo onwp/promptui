@@ -60,3 +60,60 @@ describe('webhook signature verification', () => {
     expect(sig1).not.toBe(sig2)
   })
 })
+
+// Handler decision model: describes what the webhook route returns for each
+// combination of inputs. Mirrors the switch in the route — refactor both
+// together when the route changes.
+type WebhookOutcome = 'invalid_signature' | 'invalid_json' | 'duplicate' | 'ok'
+
+function routeDecision({
+  hasSignature,
+  signatureValid,
+  jsonValid,
+  isDuplicate,
+}: {
+  hasSignature: boolean
+  signatureValid: boolean
+  jsonValid: boolean
+  isDuplicate: boolean
+}): WebhookOutcome {
+  if (!hasSignature || !signatureValid) return 'invalid_signature'
+  if (!jsonValid) return 'invalid_json'
+  if (isDuplicate) return 'duplicate'
+  return 'ok'
+}
+
+describe('lemonsqueezy webhook decision model', () => {
+  it('rejects missing signature before parsing body', () => {
+    expect(
+      routeDecision({ hasSignature: false, signatureValid: false, jsonValid: false, isDuplicate: false })
+    ).toBe('invalid_signature')
+  })
+
+  it('rejects invalid signature', () => {
+    expect(
+      routeDecision({ hasSignature: true, signatureValid: false, jsonValid: true, isDuplicate: false })
+    ).toBe('invalid_signature')
+  })
+
+  // Regression: previously, invalid JSON after a valid signature threw into
+  // the outer catch and returned 500, causing LemonSqueezy to retry
+  // indefinitely on malformed payloads. We now return 400.
+  it('returns invalid_json only after signature passes', () => {
+    expect(
+      routeDecision({ hasSignature: true, signatureValid: true, jsonValid: false, isDuplicate: false })
+    ).toBe('invalid_json')
+  })
+
+  it('short-circuits on duplicate webhook id', () => {
+    expect(
+      routeDecision({ hasSignature: true, signatureValid: true, jsonValid: true, isDuplicate: true })
+    ).toBe('duplicate')
+  })
+
+  it('passes through to event handler for fresh valid payload', () => {
+    expect(
+      routeDecision({ hasSignature: true, signatureValid: true, jsonValid: true, isDuplicate: false })
+    ).toBe('ok')
+  })
+})

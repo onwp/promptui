@@ -7,9 +7,7 @@ import { db } from '@/db'
 import { apps, flows, flowScreens, screens as screensTable } from '@/db/schema'
 import { Header } from '@/components/layout'
 import { getHeaderUser } from '@/lib/auth/server'
-import type { Platform } from '@/types'
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { isUuid, validatePlatform } from '@/lib/utils'
 
 interface FlowDetailPageProps {
   params: Promise<{ flowId: string }>
@@ -18,9 +16,10 @@ interface FlowDetailPageProps {
 export async function generateMetadata({ params }: FlowDetailPageProps): Promise<Metadata> {
   const { flowId } = await params
 
-  if (!UUID_REGEX.test(flowId)) {
+  if (!isUuid(flowId)) {
     return { title: 'Flow Not Found' }
   }
+
 
   try {
     const flow = await db
@@ -52,7 +51,7 @@ export default async function FlowDetailPage({ params }: FlowDetailPageProps) {
   const { flowId } = await params
   const headerUser = await getHeaderUser()
 
-  if (!UUID_REGEX.test(flowId)) {
+  if (!isUuid(flowId)) {
     notFound()
   }
 
@@ -82,14 +81,14 @@ export default async function FlowDetailPage({ params }: FlowDetailPageProps) {
       .innerJoin(screensTable, eq(flowScreens.screenId, screensTable.id))
       .where(eq(flowScreens.flowId, flowId))
       .orderBy(flowScreens.orderIndex),
-    flow.parentFlowId && UUID_REGEX.test(flow.parentFlowId)
+    flow.parentFlowId && isUuid(flow.parentFlowId)
       ? db.select({ id: flows.id, name: flows.name }).from(flows).where(eq(flows.id, flow.parentFlowId)).limit(1)
       : Promise.resolve([]),
     db.select({ id: flows.id, name: flows.name, flowAction: flows.flowAction }).from(flows).where(eq(flows.parentFlowId, flowId)),
   ])
 
   const app = appResult[0]
-  const platform = (app?.platform || 'ios') as Platform
+  const platform = validatePlatform(app?.platform ?? 'ios')
   const isWeb = platform === 'web'
   const parentFlow = parentResult[0] || null
 
