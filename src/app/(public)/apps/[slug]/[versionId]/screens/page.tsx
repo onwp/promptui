@@ -9,10 +9,9 @@ import { ScreenGrid } from '@/components/screens'
 import { AppDetailHeader } from '@/components/apps'
 import { getHeaderUser, getUser } from '@/lib/auth/server'
 import { getAppBySlug } from '@/lib/queries/apps'
+import { isUuid, validatePlatform } from '@/lib/utils'
 import { AppActionButtons } from './app-actions'
-import type { Screen, Platform } from '@/types'
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import type { Screen } from '@/types'
 
 interface AppDetailPageProps {
   params: Promise<{
@@ -41,7 +40,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
     notFound()
   }
 
-  const platform = app.platform as Platform
+  const platform = validatePlatform(app.platform)
 
   // Fetch screens for this app version
   let screens: Screen[] = []
@@ -59,7 +58,7 @@ export default async function AppDetailPage({ params }: AppDetailPageProps) {
     }
 
     // Only query if resolvedVersionId is a valid UUID
-    if (UUID_REGEX.test(resolvedVersionId)) {
+    if (isUuid(resolvedVersionId)) {
       const dbScreens = await db
         .select()
         .from(screensTable)

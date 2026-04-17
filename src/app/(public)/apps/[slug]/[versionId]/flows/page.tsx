@@ -9,7 +9,8 @@ import { AppDetailHeader } from '@/components/apps'
 import { FlowCard } from '@/components/flows'
 import { getHeaderUser } from '@/lib/auth/server'
 import { getAppBySlug } from '@/lib/queries/apps'
-import type { Platform, Screen } from '@/types'
+import { validatePlatform } from '@/lib/utils'
+import type { Screen } from '@/types'
 
 interface FlowsPageProps {
   params: Promise<{
@@ -38,7 +39,7 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
     notFound()
   }
 
-  const platform = app.platform as Platform
+  const platform = validatePlatform(app.platform)
 
   // Fetch flows for this app with screen counts and preview thumbnails
   let appFlows: {
@@ -200,11 +201,11 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-8">
               {topLevelFlows.map(flow => (
                 <div key={flow.id} className="flex flex-col gap-y-4">
-                  <FlowCard flow={flow} appSlug={slug} />
+                  <FlowCard flow={flow} />
                   {/* Child flows indented */}
                   {childFlowsByParent.get(flow.id)?.map(child => (
                     <div key={child.id} className="ml-6">
-                      <FlowCard flow={child} appSlug={slug} />
+                      <FlowCard flow={child} />
                     </div>
                   ))}
                 </div>
@@ -213,7 +214,7 @@ export default async function FlowsPage({ params }: FlowsPageProps) {
               {appFlows
                 .filter(f => f.parentFlowId && !topLevelIds.has(f.parentFlowId))
                 .map(flow => (
-                  <FlowCard key={flow.id} flow={flow} appSlug={slug} />
+                  <FlowCard key={flow.id} flow={flow} />
                 ))}
             </div>
           )}

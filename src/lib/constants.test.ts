@@ -7,6 +7,11 @@ import {
   IMAGE_SIZES,
   GRID_COLS,
   DEFAULT_PAGE_SIZE,
+  APPS_PAGE_SIZE,
+  MAX_SEARCH_QUERY_LENGTH,
+  MAX_SEARCH_FILTER_ITEMS,
+  MAX_COLLECTIONS_PER_USER,
+  MAX_SCREENS_PER_COLLECTION,
   SORT_OPTIONS,
   PROMPT_TYPES,
 } from './constants'
@@ -76,5 +81,23 @@ describe('constants', () => {
       expect(pt.label).toBeTruthy()
       expect(pt.description).toBeTruthy()
     }
+  })
+
+  it('pagination and search limits are positive integers', () => {
+    for (const n of [
+      APPS_PAGE_SIZE,
+      MAX_SEARCH_QUERY_LENGTH,
+      MAX_SEARCH_FILTER_ITEMS,
+      MAX_COLLECTIONS_PER_USER,
+      MAX_SCREENS_PER_COLLECTION,
+    ]) {
+      expect(Number.isInteger(n)).toBe(true)
+      expect(n).toBeGreaterThan(0)
+    }
+  })
+
+  it('APPS_PAGE_SIZE matches the value expected by the server actions and clients', () => {
+    // The "load more" logic infers `hasMore` from the batch size; keep these in sync.
+    expect(APPS_PAGE_SIZE).toBe(24)
   })
 })

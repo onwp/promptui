@@ -6,6 +6,7 @@ import { savedScreens, screens, apps } from "@/db/schema";
 import { Header } from "@/components/layout";
 import { ScreenGrid } from "@/components/screens";
 import { getHeaderUser, getUser } from "@/lib/auth/server";
+import { validatePlatform } from "@/lib/utils";
 import type { Screen, Platform } from "@/types";
 
 // Note: (auth)/layout.tsx already redirects unauthenticated users to /auth/login.
@@ -86,7 +87,7 @@ export default async function SavedScreensPage({
         id: r.screen.appId,
         name: r.appName,
         slug: r.appSlug,
-        platform: r.appPlatform as Platform,
+        platform: validatePlatform(r.appPlatform),
         tagline: null,
         iconUrl: r.appIconUrl,
         rating: 0,

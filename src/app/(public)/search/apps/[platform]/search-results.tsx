@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useTransition, useEffect, useMemo } from 'react'
+import { useState, useTransition } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { AppGrid } from '@/components/apps'
 import { loadMoreSearchResults } from './actions'
+import { APPS_PAGE_SIZE } from '@/lib/constants'
 import type { App, Platform } from '@/types'
 
 interface SearchResultsProps {
@@ -11,29 +12,21 @@ interface SearchResultsProps {
   platform: Platform
 }
 
+/**
+ * "Load more" for search results. The parent remounts us with a `key` derived
+ * from the search parameters, so state reset is handled by React instead of
+ * an effect comparing prop shapes.
+ */
 export function SearchResults({ initialApps, platform }: SearchResultsProps) {
   const searchParams = useSearchParams()
   const [apps, setApps] = useState(initialApps)
-  const [hasMore, setHasMore] = useState(initialApps.length === 24)
+  const [hasMore, setHasMore] = useState(initialApps.length === APPS_PAGE_SIZE)
   const [isPending, startTransition] = useTransition()
 
-  // Read filters from URL so we can pass them to loadMore
   const query = searchParams.get('q') || undefined
   const categories = searchParams.get('category')?.split(',').filter(Boolean)
   const patterns = searchParams.get('pattern')?.split(',').filter(Boolean)
   const elements = searchParams.get('element')?.split(',').filter(Boolean)
-
-  // Stable key to detect when initial data changes (filters changed server-side)
-  const initialAppsKey = useMemo(
-    () => initialApps.map((a) => a.id).join(','),
-    [initialApps]
-  )
-
-  useEffect(() => {
-    setApps(initialApps)
-    setHasMore(initialApps.length === 24)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialAppsKey])
 
   const handleLoadMore = () => {
     startTransition(async () => {
@@ -47,15 +40,15 @@ export function SearchResults({ initialApps, platform }: SearchResultsProps) {
       )
       if (newApps.length === 0) {
         setHasMore(false)
-      } else {
-        setApps((prev) => {
-          const existingIds = new Set(prev.map((app) => app.id))
-          const uniqueNewApps = newApps.filter((app) => !existingIds.has(app.id))
-          return [...prev, ...uniqueNewApps]
-        })
-        if (newApps.length < 24) {
-          setHasMore(false)
-        }
+        return
+      }
+      setApps(prev => {
+        const existingIds = new Set(prev.map(app => app.id))
+        const unique = newApps.filter(app => !existingIds.has(app.id))
+        return [...prev, ...unique]
+      })
+      if (newApps.length < APPS_PAGE_SIZE) {
+        setHasMore(false)
       }
     })
   }

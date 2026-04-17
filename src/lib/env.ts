@@ -28,12 +28,23 @@ const envSchema = z.object({
   LEMONSQUEEZY_WEBHOOK_SECRET: z.string().min(1).optional(),
   LEMONSQUEEZY_STORE_ID: z.string().min(1).optional(),
   LEMONSQUEEZY_VARIANT_ID: z.string().min(1).optional(),
+
+  // Upstash Redis (optional in dev; required in production for durable rate
+  // limiting and webhook dedup — enforced in a refine below).
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
 }).refine(
   (data) => !data.POSTMARK_API_TOKEN || data.EMAIL_FROM,
   { message: 'EMAIL_FROM is required when POSTMARK_API_TOKEN is set', path: ['EMAIL_FROM'] }
 ).refine(
   (data) => !data.LEMONSQUEEZY_API_KEY || data.LEMONSQUEEZY_WEBHOOK_SECRET,
   { message: 'LEMONSQUEEZY_WEBHOOK_SECRET is required when LEMONSQUEEZY_API_KEY is set', path: ['LEMONSQUEEZY_WEBHOOK_SECRET'] }
+).refine(
+  (data) => !data.LEMONSQUEEZY_API_KEY || (data.LEMONSQUEEZY_STORE_ID && data.LEMONSQUEEZY_VARIANT_ID),
+  { message: 'LEMONSQUEEZY_STORE_ID and LEMONSQUEEZY_VARIANT_ID are required when LEMONSQUEEZY_API_KEY is set', path: ['LEMONSQUEEZY_STORE_ID'] }
+).refine(
+  (data) => !data.UPSTASH_REDIS_REST_URL || data.UPSTASH_REDIS_REST_TOKEN,
+  { message: 'UPSTASH_REDIS_REST_TOKEN is required when UPSTASH_REDIS_REST_URL is set', path: ['UPSTASH_REDIS_REST_TOKEN'] }
 )
 
 // Validate on import
@@ -73,4 +84,6 @@ export const env = {
   LEMONSQUEEZY_VARIANT_ID: validatedData?.LEMONSQUEEZY_VARIANT_ID ?? process.env.LEMONSQUEEZY_VARIANT_ID,
   POSTMARK_API_TOKEN: validatedData?.POSTMARK_API_TOKEN ?? process.env.POSTMARK_API_TOKEN,
   EMAIL_FROM: validatedData?.EMAIL_FROM ?? process.env.EMAIL_FROM ?? 'hello@promptui.com',
+  UPSTASH_REDIS_REST_URL: validatedData?.UPSTASH_REDIS_REST_URL ?? process.env.UPSTASH_REDIS_REST_URL,
+  UPSTASH_REDIS_REST_TOKEN: validatedData?.UPSTASH_REDIS_REST_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
 } as const

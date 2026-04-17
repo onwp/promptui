@@ -2,9 +2,9 @@ import { Metadata } from "next";
 import { eq, count } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { userProfiles, savedScreens, collections } from "@/db/schema";
+import { savedScreens, collections } from "@/db/schema";
 import { Header } from "@/components/layout";
-import { getHeaderUser, getUser } from "@/lib/auth/server";
+import { getHeaderUser, getUser, getUserProfile } from "@/lib/auth/server";
 import { checkIsPro } from "@/lib/subscription";
 import { AccountActions } from "./account-actions";
 
@@ -21,14 +21,8 @@ export default async function AccountPage() {
     redirect("/auth/login?callbackUrl=/account");
   }
 
-  // Fetch full profile
-  const profileResult = await db
-    .select()
-    .from(userProfiles)
-    .where(eq(userProfiles.id, user.id))
-    .limit(1);
-
-  const profile = profileResult[0];
+  // Fetch full profile (dedup'd with the Header's profile lookup via React.cache)
+  const profile = await getUserProfile(user.id);
 
   // Fetch stats
   const [savedCount, collectionCount] = await Promise.all([

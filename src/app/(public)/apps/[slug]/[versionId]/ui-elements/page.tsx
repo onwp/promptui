@@ -9,9 +9,8 @@ import { AppDetailHeader } from '@/components/apps'
 import { UIElementCard } from '@/components/screens'
 import { getHeaderUser } from '@/lib/auth/server'
 import { getAppBySlug } from '@/lib/queries/apps'
-import type { UIElement, Platform } from '@/types'
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+import { isUuid, validatePlatform } from '@/lib/utils'
+import type { UIElement } from '@/types'
 
 interface UIElementsPageProps {
   params: Promise<{
@@ -40,7 +39,7 @@ export default async function UIElementsPage({ params }: UIElementsPageProps) {
     notFound()
   }
 
-  const platform = app.platform as Platform
+  const platform = validatePlatform(app.platform)
 
   // Fetch UI elements for this app version
   let elements: UIElement[] = []
@@ -58,7 +57,7 @@ export default async function UIElementsPage({ params }: UIElementsPageProps) {
     }
 
     // Only query if resolvedVersionId is a valid UUID
-    if (UUID_REGEX.test(resolvedVersionId)) {
+    if (isUuid(resolvedVersionId)) {
       const dbElements = await db
         .select({
           id: uiElements.id,

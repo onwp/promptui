@@ -7,6 +7,8 @@ import {
   screenPatterns,
   screenElements,
 } from '@/db/schema'
+import { MAX_SEARCH_FILTER_ITEMS } from '@/lib/constants'
+import { validatePlatform } from '@/lib/utils'
 import type { Platform, App } from '@/types'
 
 export interface SearchAppsOptions {
@@ -38,9 +40,9 @@ export async function searchApps({
   offset = Math.max(offset, 0)
 
   // Clamp filter array lengths to prevent DoS via massive IN clauses
-  if (patterns) patterns = patterns.slice(0, 20)
-  if (elements) elements = elements.slice(0, 20)
-  if (categories) categories = categories.slice(0, 20)
+  if (patterns) patterns = patterns.slice(0, MAX_SEARCH_FILTER_ITEMS)
+  if (elements) elements = elements.slice(0, MAX_SEARCH_FILTER_ITEMS)
+  if (categories) categories = categories.slice(0, MAX_SEARCH_FILTER_ITEMS)
 
   // Run all filter queries in parallel, then intersect results
   const filterPromises: Promise<Set<string>>[] = []
@@ -116,8 +118,8 @@ export async function searchApps({
 
   const appIds = dbApps.map((app) => app.id)
 
-  // Fetch categories, preview screens, and screen counts in parallel
-  const [allCategories, allScreens, screenCounts] = await Promise.all([
+  // Fetch categories, preview screens (prefer highlight; fall back to any), and screen counts in parallel.
+  const [allCategories, previewScreens, screenCounts] = await Promise.all([
     db
       .select({
         appId: appCategories.appId,
@@ -125,18 +127,12 @@ export async function searchApps({
       })
       .from(appCategories)
       .where(inArray(appCategories.appId, appIds)),
-    db
-      .select({
-        appId: screensTable.appId,
-        imageUrl: screensTable.imageUrl,
-      })
-      .from(screensTable)
-      .where(
-        and(
-          inArray(screensTable.appId, appIds),
-          eq(screensTable.isHighlight, true)
-        )
-      ),
+    db.execute<{ app_id: string; image_url: string }>(sql`
+      SELECT DISTINCT ON (app_id) app_id, image_url
+      FROM screens
+      WHERE app_id = ANY(${appIds})
+      ORDER BY app_id, is_highlight DESC NULLS LAST, upload_date ASC NULLS LAST
+    `),
     db
       .select({
         appId: screensTable.appId,
@@ -155,10 +151,8 @@ export async function searchApps({
   }
 
   const previewByAppId = new Map<string, string>()
-  for (const screen of allScreens) {
-    if (!previewByAppId.has(screen.appId)) {
-      previewByAppId.set(screen.appId, screen.imageUrl)
-    }
+  for (const row of previewScreens.rows) {
+    previewByAppId.set(row.app_id, row.image_url)
   }
 
   const screenCountMap = new Map(screenCounts.map(sc => [sc.appId, sc.count]))
@@ -167,7 +161,7 @@ export async function searchApps({
     id: app.id,
     name: app.name,
     slug: app.slug,
-    platform: app.platform as Platform,
+    platform: validatePlatform(app.platform),
     tagline: app.tagline || '',
     iconUrl: app.iconUrl || '',
     rating: parseFloat(app.rating || '0'),

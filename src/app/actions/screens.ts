@@ -43,24 +43,32 @@ export async function saveScreen(screenId: string) {
 
   try {
     if (isFreeUser) {
-      // Atomic: only insert if count is below limit (prevents concurrent requests exceeding quota)
-      // Check if already saved first to give accurate error messages
-      const existing = await db
-        .select({ id: savedScreens.id })
-        .from(savedScreens)
-        .where(and(eq(savedScreens.userId, user.id), eq(savedScreens.screenId, screenId)))
-        .limit(1);
-      if (existing.length > 0) {
+      // Atomic: insert only if under quota AND not already saved.
+      // Run both INSERT and the dedup lookup in one round trip to distinguish
+      // the "already saved" outcome from the "quota exceeded" outcome without
+      // a TOCTOU window.
+      const result = await db.execute<{ already_saved: boolean | null }>(sql`
+        WITH attempt AS (
+          INSERT INTO saved_screens (id, user_id, screen_id, saved_at)
+          SELECT gen_random_uuid(), ${user.id}, ${screenId}, NOW()
+          WHERE (SELECT COUNT(*) FROM saved_screens WHERE user_id = ${user.id}) < ${FREE_SAVES_LIMIT}
+          ON CONFLICT (user_id, screen_id) DO NOTHING
+          RETURNING 1
+        )
+        SELECT
+          CASE
+            WHEN EXISTS (SELECT 1 FROM attempt) THEN false
+            WHEN EXISTS (
+              SELECT 1 FROM saved_screens WHERE user_id = ${user.id} AND screen_id = ${screenId}
+            ) THEN true
+            ELSE NULL
+          END AS already_saved
+      `);
+      const alreadySaved = result.rows[0]?.already_saved;
+      if (alreadySaved === true) {
         return { error: "Screen already saved" };
       }
-
-      const result = await db.execute(sql`
-        INSERT INTO saved_screens (id, user_id, screen_id, saved_at)
-        SELECT gen_random_uuid(), ${user.id}, ${screenId}, NOW()
-        WHERE (SELECT COUNT(*) FROM saved_screens WHERE user_id = ${user.id}) < ${FREE_SAVES_LIMIT}
-        ON CONFLICT (user_id, screen_id) DO NOTHING
-      `);
-      if (result.rowCount === 0) {
+      if (alreadySaved === null || alreadySaved === undefined) {
         return {
           error: `Free users can save up to ${FREE_SAVES_LIMIT} screens. Upgrade to Pro for unlimited saves.`,
         };

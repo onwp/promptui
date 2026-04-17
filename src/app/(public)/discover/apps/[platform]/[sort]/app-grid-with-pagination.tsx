@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useTransition, useEffect, useMemo } from 'react'
+import { useState, useTransition } from 'react'
 import { AppGrid } from '@/components/apps'
 import { loadMoreApps } from './actions'
+import { APPS_PAGE_SIZE } from '@/lib/constants'
 import type { App, Platform } from '@/types'
 
 interface AppGridWithPaginationProps {
@@ -12,43 +13,37 @@ interface AppGridWithPaginationProps {
   category?: string
 }
 
+/**
+ * Wraps <AppGrid> with a "Load more" button driven by a server action.
+ *
+ * The parent is expected to mount this with a `key` derived from the filter
+ * (platform/sort/category), so changing filters remounts and resets state —
+ * that avoids `useEffect`-based resets and stale-initialApps bugs.
+ */
 export function AppGridWithPagination({
   initialApps,
   platform,
   sort,
-  category
+  category,
 }: AppGridWithPaginationProps) {
   const [apps, setApps] = useState(initialApps)
-  const [hasMore, setHasMore] = useState(initialApps.length === 24)
+  const [hasMore, setHasMore] = useState(initialApps.length === APPS_PAGE_SIZE)
   const [isPending, startTransition] = useTransition()
-
-  // Stable key for detecting actual data changes (not reference changes)
-  const initialAppsKey = useMemo(
-    () => initialApps.map(a => a.id).join(','),
-    [initialApps]
-  )
-
-  // Reset when initialApps actually changes (e.g., category filter changed)
-  useEffect(() => {
-    setApps(initialApps)
-    setHasMore(initialApps.length === 24)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialAppsKey])
 
   const handleLoadMore = () => {
     startTransition(async () => {
       const newApps = await loadMoreApps(platform, sort, apps.length, category)
       if (newApps.length === 0) {
         setHasMore(false)
-      } else {
-        setApps(prev => {
-          const existingIds = new Set(prev.map(app => app.id))
-          const uniqueNewApps = newApps.filter(app => !existingIds.has(app.id))
-          return [...prev, ...uniqueNewApps]
-        })
-        if (newApps.length < 24) {
-          setHasMore(false)
-        }
+        return
+      }
+      setApps(prev => {
+        const existingIds = new Set(prev.map(app => app.id))
+        const unique = newApps.filter(app => !existingIds.has(app.id))
+        return [...prev, ...unique]
+      })
+      if (newApps.length < APPS_PAGE_SIZE) {
+        setHasMore(false)
       }
     })
   }

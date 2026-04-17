@@ -3,12 +3,12 @@ import { getUser } from "@/lib/auth/server";
 import { createCheckout } from "@/lib/lemonsqueezy/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { env } from "@/lib/env";
+import { isSameOrigin } from "@/lib/request-origin";
 
 export async function POST(request: NextRequest) {
-  // CSRF protection: verify the request originates from our own domain
-  const origin = request.headers.get("origin");
+  // CSRF protection: verify the request originates from our own domain.
   const expectedOrigin = env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  if (origin && !expectedOrigin.startsWith(origin)) {
+  if (!isSameOrigin(request.headers.get("origin"), expectedOrigin)) {
     return NextResponse.json(
       { error: "Invalid request origin" },
       { status: 403 }

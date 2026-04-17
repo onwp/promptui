@@ -7,10 +7,8 @@ import { X, MoreHorizontal } from 'lucide-react'
 import { db } from '@/db'
 import { screens, apps, screenPatterns, screenElements, savedScreens } from '@/db/schema'
 import { getUser } from '@/lib/auth/server'
-import { validatePlatform } from '@/lib/utils'
+import { isUuid, validatePlatform } from '@/lib/utils'
 import { SaveButton, CopyButton, ShareButton, NavigationArrows } from './screen-actions'
-
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 interface ScreenDetailPageProps {
   params: Promise<{
@@ -21,9 +19,10 @@ interface ScreenDetailPageProps {
 export async function generateMetadata({ params }: ScreenDetailPageProps): Promise<Metadata> {
   const { screenId } = await params
 
-  if (!UUID_REGEX.test(screenId)) {
+  if (!isUuid(screenId)) {
     return { title: 'Screen Not Found' }
   }
+
 
   try {
     const screen = await db
@@ -52,7 +51,7 @@ export async function generateMetadata({ params }: ScreenDetailPageProps): Promi
 export default async function ScreenDetailPage({ params }: ScreenDetailPageProps) {
   const { screenId } = await params
 
-  if (!UUID_REGEX.test(screenId)) {
+  if (!isUuid(screenId)) {
     notFound()
   }
 

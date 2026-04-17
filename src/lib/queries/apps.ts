@@ -6,6 +6,7 @@ import {
   appCategories,
   screens as screensTable,
 } from "@/db/schema";
+import { validatePlatform } from "@/lib/utils";
 import type { Platform, App } from "@/types";
 
 /**
@@ -22,7 +23,7 @@ export const getAppBySlug = cache(async (slug: string) => {
   return result[0] || null;
 });
 
-const VALID_SORTS = ["latest", "popular", "top"] as const;
+const VALID_SORTS: readonly string[] = ["latest", "popular", "top"];
 
 interface FetchAppsOptions {
   platform: Platform;
@@ -44,7 +45,7 @@ export async function fetchAppsWithMeta({
   category,
 }: FetchAppsOptions): Promise<App[]> {
   // Validate sort
-  if (!VALID_SORTS.includes(sort as (typeof VALID_SORTS)[number])) {
+  if (!VALID_SORTS.includes(sort)) {
     sort = "latest";
   }
 
@@ -110,20 +111,15 @@ export async function fetchAppsWithMeta({
     categoriesByAppId.set(cat.appId, existing);
   }
 
-  // Fetch preview screens and screen counts in parallel
-  const [allScreens, screenCountsResult] = await Promise.all([
-    db
-      .select({
-        appId: screensTable.appId,
-        imageUrl: screensTable.imageUrl,
-      })
-      .from(screensTable)
-      .where(
-        and(
-          inArray(screensTable.appId, appIds),
-          eq(screensTable.isHighlight, true)
-        )
-      ),
+  // Fetch preview screens (prefer highlight; fall back to any) and screen counts in parallel.
+  // DISTINCT ON picks a single row per app; ordering by isHighlight DESC prefers highlights.
+  const [previewScreens, screenCountsResult] = await Promise.all([
+    db.execute<{ app_id: string; image_url: string }>(sql`
+      SELECT DISTINCT ON (app_id) app_id, image_url
+      FROM screens
+      WHERE app_id = ANY(${appIds})
+      ORDER BY app_id, is_highlight DESC NULLS LAST, upload_date ASC NULLS LAST
+    `),
     db
       .select({
         appId: screensTable.appId,
@@ -135,10 +131,8 @@ export async function fetchAppsWithMeta({
   ]);
 
   const previewByAppId = new Map<string, string>();
-  for (const screen of allScreens) {
-    if (!previewByAppId.has(screen.appId)) {
-      previewByAppId.set(screen.appId, screen.imageUrl);
-    }
+  for (const row of previewScreens.rows) {
+    previewByAppId.set(row.app_id, row.image_url);
   }
 
   const screensCountByAppId = new Map<string, number>();
@@ -151,7 +145,7 @@ export async function fetchAppsWithMeta({
     id: app.id,
     name: app.name,
     slug: app.slug,
-    platform: app.platform as Platform,
+    platform: validatePlatform(app.platform),
     tagline: app.tagline || "",
     iconUrl: app.iconUrl || "",
     rating: parseFloat(app.rating || "0"),

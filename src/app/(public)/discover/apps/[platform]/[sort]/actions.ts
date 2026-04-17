@@ -1,11 +1,13 @@
 'use server'
 
 import { fetchAppsWithMeta } from '@/lib/queries/apps'
+import { APPS_PAGE_SIZE } from '@/lib/constants'
 import type { Platform, App } from '@/types'
 
-const PAGE_SIZE = 24
-const VALID_PLATFORMS = ['ios', 'web'] as const
-const VALID_SORTS = ['latest', 'popular', 'top'] as const
+const VALID_PLATFORMS: readonly string[] = ['ios', 'web']
+const VALID_SORTS: readonly string[] = ['latest', 'popular', 'top']
+const MAX_OFFSET = 10_000
+const MAX_CATEGORY_LENGTH = 100
 
 export async function loadMoreApps(
   platform: Platform,
@@ -13,24 +15,17 @@ export async function loadMoreApps(
   offset: number,
   category?: string
 ): Promise<App[]> {
-  // Runtime input validation
-  if (!VALID_PLATFORMS.includes(platform as typeof VALID_PLATFORMS[number])) {
-    return []
-  }
-  if (!VALID_SORTS.includes(sort as typeof VALID_SORTS[number])) {
+  if (!VALID_PLATFORMS.includes(platform)) return []
+  if (!VALID_SORTS.includes(sort)) {
     sort = 'latest'
   }
-  if (!Number.isInteger(offset) || offset < 0 || offset > 10000) {
-    return []
-  }
-  if (category && category.length > 100) {
-    return []
-  }
+  if (!Number.isInteger(offset) || offset < 0 || offset > MAX_OFFSET) return []
+  if (category && category.length > MAX_CATEGORY_LENGTH) return []
 
   return fetchAppsWithMeta({
     platform,
     sort,
-    limit: PAGE_SIZE,
+    limit: APPS_PAGE_SIZE,
     offset,
     category,
   })
